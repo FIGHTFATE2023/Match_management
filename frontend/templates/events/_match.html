@@ -1,0 +1,37 @@
+<details class="panel match" id="match-{{ match.id }}" data-lineup-card{% if match.lineup_error or match.state == 'running' %} open{% endif %}>
+<summary><span class="match-title">{{ match.label_a }} <span class="muted">对</span> {{ match.label_b }}</span><span class="badge">{{ runtime_labels.get(match.state,match.state) }}</span>
+</summary>
+{% include 'events/_lineup_notice.html' %}
+<p class="muted">{{ match.bracket }} · 第{{ match.round_no }}轮 · 第{{ match.slot_no }}场{% if match.court_input %} · 实际场地：{{ match.court_input }}{% endif %}
+</p>
+{% if match.winner %}
+<p class="winner">胜方：{{ event.names.get(match.winner,'') }}{% if match.result_reason %}（裁定原因：{{ match.result_reason }}）{% elif match.result_kind != 'played' %}（裁定结果）{% endif %}
+</p>
+{% endif %}
+{% if page|default('home') == 'referee' and match.can_claim and event.state not in ['finalized','cancelled'] %}
+{% call command('claim',event.id,{'match_id':match.id},'row') %}
+<label>实际场地（接管后用于记分）<input name="court" value="{{ match.court_input }}" placeholder="例如1号场" maxlength="20" required>
+</label>
+<button>保存场地并接管执裁</button>
+{% endcall %}
+{% endif %}
+{% if runtime_admin or page|default('home') == 'referee' %}{% include 'events/_lineup.html' %}{% endif %}
+{% for project in match.projects %}
+{% include 'events/_project.html' %}
+{% endfor %}
+{% if match.can_adjudicate %}
+<details>
+<summary>{{ '后续比赛无法继续：弃权或迟到判负' if match.state == 'running' else '赛前弃权或迟到判负' }}</summary>
+{% if match.state == 'running' %}<p class="muted">已完成小局的比分和统计保留，未开始的对局及正在进行但未完成的小局作废；整场胜负按裁定胜方登记。</p>{% endif %}
+{% call command('walkover',event.id,{'match_id':match.id},'stack') %}
+<label>裁定胜方<select name="winner">
+<option value="{{ match.entry_a }}">{{ event.names.get(match.entry_a,'') }}</option>
+<option value="{{ match.entry_b }}">{{ event.names.get(match.entry_b,'') }}</option>
+</select>
+</label>
+<input name="reason" placeholder="裁定原因" required>
+<button>登记裁定并按配置统计</button>
+{% endcall %}
+</details>
+{% endif %}
+</details>

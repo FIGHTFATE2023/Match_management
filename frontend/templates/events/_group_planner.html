@@ -1,0 +1,20 @@
+<div class="group-planner" data-group-planner>
+<input type="hidden" name="keep_groups" value="yes">
+<input type="hidden" name="groups" value="{{ stage.groups|tojson|forceescape }}">
+<script type="application/json" data-group-entries>{{ stage.preparation_entries|tojson }}</script>
+<p class="muted">选中{{ '一支队伍' if event.is_team_event else '一名参赛选手' }}，再从下拉菜单选择另一方，点击交换位置。同组、跨组均可交换，各组人数保持不变。</p>
+<div class="group-planner-grid">
+{% for label,members in stage.groups.items() %}
+<section class="group-planner-card"><h4>{{ label }}组</h4><div class="group-planner-members" data-group-members data-group-label="{{ label }}">
+{% for entry in members %}<button type="button" class="group-entry" data-group-entry="{{ entry }}" aria-pressed="false">{{ event.names.get(entry,'') }}</button>{% endfor %}
+</div></section>
+{% endfor %}
+</div>
+<div class="group-swap-controls">
+<p data-group-selected>请先选择要调整的参赛方</p>
+<label>交换对象<select data-group-target disabled><option value="">请选择要交换位置的参赛方</option></select></label>
+<button type="button" data-group-swap disabled>交换位置</button>
+<button type="button" data-group-reset disabled>撤销未保存的调整</button>
+</div>
+<p class="muted" data-group-status role="status">当前分组已保存。</p>
+</div>

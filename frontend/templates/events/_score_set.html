@@ -1,0 +1,23 @@
+<div class="score-box" id="set-{{ score_set.id }}" data-set="{{ score_set.id }}"><span>第{{ score_set.number }}小局 · {{ runtime_labels.get(score_set.state,score_set.state) }}</span>
+<div class="score"><span data-score-a>{{ score_set.score_a }}</span><span class="muted">:</span><span data-score-b>{{ score_set.score_b }}</span>
+</div>
+{% if page|default('home') == 'referee' and match.can_score and score_set.state == 'running' %}
+<div class="score-actions">
+{% for side in ['a','b'] %}
+{% call command('add_point',event.id,{'set_id':score_set.id,'set_version':score_set.version,'side':side}) %}
+<button class="score-button {{ side }}"{% if score_set.can_finish %} disabled{% endif %} data-add-point>{{ event.names.get(match['entry_'+side],'') }} +1</button>
+{% endcall %}
+{% endfor %}
+{% call command('undo_point',event.id,{'set_id':score_set.id,'set_version':score_set.version}) %}
+<button>回退一分</button>
+{% endcall %}
+{% call command('mark_switched',event.id,{'set_id':score_set.id,'set_version':score_set.version}) %}
+<button data-switch-set{% if not score_set.switch_due %} disabled{% endif %}>已换边</button>
+{% endcall %}
+{% call command('finish_set',event.id,{'set_id':score_set.id,'set_version':score_set.version}) %}
+<button class="primary" data-finish-set{% if not score_set.can_finish %} disabled{% endif %}>确认本小局结束</button>
+{% endcall %}
+</div>
+<p class="muted">达到本阶段结束条件后确认；误记可先回退。追分只回退本段新增得分。</p>
+{% endif %}
+</div>

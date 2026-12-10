@@ -1,0 +1,13 @@
+{# 公开赛程投影，兼容现有运行进程；只有独立计分 BO 多小局对局才进入此列表。 #}
+{% set series = namespace(items=[]) %}
+{% for stage in event.stages %}{% for match in stage.schedule_matches %}{% for project in match.projects %}
+{% set display = project.score_display %}
+{% if not display.chase and display.best_of > 1 %}
+{% set rounds = namespace(items=[]) %}
+{% for score_set in project.sets if score_set.state == 'finished' and score_set.score_a != score_set.score_b %}
+{% set rounds.items = rounds.items + [{'number':score_set.number,'score_a':score_set.score_a,'score_b':score_set.score_b,'winner':'a' if score_set.score_a > score_set.score_b else 'b'}] %}
+{% endfor %}
+{% set series.items = series.items + [{'project_id':project.id,'match_id':match.id,'state':project.state,'best_of':display.best_of,'wins_a':display.wins_a,'wins_b':display.wins_b,'sets':rounds.items}] %}
+{% endif %}
+{% endfor %}{% endfor %}{% endfor %}
+<script type="application/json" id="live-series-data">{{ series.items|tojson }}</script>

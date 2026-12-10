@@ -1,0 +1,88 @@
+.admin-main { min-width:0; } .admin-content { max-width:none; margin:0; width:100%; } .admin-side nav { display:grid; gap:6px; } .admin-side a { color:inherit; } .admin-topbar { background:var(--elev); } .admin-main .panel { box-shadow:none; } .admin-content .matches { grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); } .admin-content h1 { font-size:26px; }
+
+/* 后台通用 input 的 width:100% 不应作用于确认复选框。 */
+.admin-content .check { align-items:flex-start; }
+.admin-content .check input[type=checkbox] { width:18px; height:18px; min-width:18px; flex:0 0 18px; margin:3px 0 0; padding:0; }
+.admin-content .check span { min-width:0; overflow-wrap:anywhere; }
+.stage-exception-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:18px; margin-top:18px; }
+.stage-action-form { display:flex; flex-direction:column; align-items:stretch; gap:14px; min-width:0; margin:0; padding:18px; border:1px solid var(--line); border-radius:10px; background:var(--elev-2); }
+.stage-action-form h4,.stage-action-form p { margin:0; }
+.stage-action-form label { display:grid; gap:7px; }
+.stage-action-form label.check { display:flex; gap:10px; }
+.stage-action-form input:not([type=hidden]):not([type=checkbox]),.stage-action-form select { width:100%; min-width:0; }
+.stage-action-form button { align-self:flex-start; margin-top:auto; }
+.rollback-form { border-color:rgba(240,113,120,.35); }
+.draw-planner { width:100%; min-width:0; }
+.group-planner { width:100%; min-width:0; }
+.stage-plan-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.group-planner-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:14px; margin:18px 0; }
+.group-planner-card { background:var(--elev-2); border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0; }
+.group-planner-card h4 { margin:0 0 12px; }
+.group-planner-members { display:flex; flex-wrap:wrap; gap:8px; }
+.group-entry { padding:8px 12px; overflow-wrap:anywhere; }
+.group-entry[aria-pressed=true] { color:var(--accent); border-color:var(--accent); background:rgba(79,157,255,.12); }
+.group-swap-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px; }
+.group-swap-controls > p { width:100%; margin:0; }
+.group-swap-controls label { flex:1 1 250px; display:grid; gap:7px; min-width:0; }
+.group-swap-controls select { width:100%; min-width:0; }
+.draw-pair-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:14px; margin:18px 0; }
+.draw-pair { min-width:0; margin:0; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--elev-2); }
+.draw-pair legend { padding:0 7px; color:var(--gold); }
+.draw-sides { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end; gap:10px; }
+.draw-sides label { min-width:0; }
+.draw-sides select { width:100%; min-width:0; margin-top:7px; }
+.draw-vs { padding-bottom:10px; color:var(--muted); font-size:12px; }
+.draw-preview { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+.draw-planner .is-error { color:var(--red); }
+.draw-sides select[aria-invalid=true] { border-color:var(--red); }
+@media(max-width:600px) {
+  .stage-action-form { padding:14px; }
+  .stage-action-form button { width:100%; }
+  .draw-sides { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .draw-vs { text-align:center; padding:0; }
+}
+
+/* 赛事直播源配置：后台置顶卡片 */
+.live-admin-panel { border-left:3px solid var(--accent); }
+.live-admin-panel h2 { margin:0 0 6px; font-size:16px; }
+.live-admin-panel .row { align-items:center; gap:12px; flex-wrap:wrap; }
+.live-feed-list { display:grid; gap:10px; margin:14px 0 10px; }
+.live-feed-row { display:grid; grid-template-columns:minmax(90px,.8fr) minmax(180px,2fr) auto; gap:10px; align-items:end; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--elev); }
+.live-feed-row label { display:flex; flex-direction:column; gap:5px; min-width:0; font-size:12px; color:var(--muted); }
+.live-feed-row input { width:100%; min-width:0; }
+.live-feed-row.is-new-feed { animation:live-feed-added .5s ease-in-out 2; }
+@keyframes live-feed-added {
+  0%,100% { border-color:var(--line); box-shadow:0 0 0 0 transparent; }
+  50% { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .live-feed-row.is-new-feed { animation:live-feed-added-still 1s step-end; }
+  @keyframes live-feed-added-still {
+    from { border-color:var(--accent); }
+    to { border-color:var(--line); }
+  }
+}
+.live-feed-actions { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.live-feed-empty { margin:6px 0 12px; }
+.live-feed-add { margin-top:10px; }
+.live-feed-add > summary { cursor:pointer; font-size:13px; color:var(--accent); padding:6px 0; }
+.live-feed-add .live-feed-row { margin:8px 0; }
+@media(max-width:760px) {
+  .live-feed-row { grid-template-columns:minmax(0,1fr); }
+  .live-feed-actions { flex-wrap:wrap; }
+  .live-feed-actions .btn { flex:1 1 120px; }
+}
+
+.event-section-nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 22px; }
+.event-settings > summary { font-weight:600; cursor:pointer; padding:4px 0; }
+.event-settings > summary:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.event-settings > .panel { margin:16px 0 0; padding:16px 0 0; border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; }
+#event-stages,#event-roster-settings,#event-live-settings,#event-organizer-settings { scroll-margin-top:16px; }
+
+.task-summary .panel-head { margin-bottom:var(--space-3,12px); }
+.task-summary h2 { margin:0; }
+.task-list { display:grid; gap:var(--space-2,8px); padding:0; margin:0; list-style:none; }
+.task-list a { display:block; padding:var(--space-3,12px); border-radius:var(--control-radius,8px); border:1px solid var(--line); color:var(--accent); background:var(--accent-soft); overflow-wrap:anywhere; }
+.task-summary > .muted { margin-bottom:0; font-size:13px; }
+.admin-section-toolbar .event-section-nav { margin:0; }
+.admin-body #event-stages,.admin-body #event-roster-settings,.admin-body #event-live-settings,.admin-body #event-organizer-settings,.admin-body #end-confirm { scroll-margin-top:calc(var(--section-navigation-height,0px) + var(--space-4,16px)); }

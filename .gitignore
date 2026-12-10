@@ -4,12 +4,30 @@
 .env.*
 !.env.example
 
+# Local event configuration, roster drafts and exported match records
+/config/*.json
+*.eventdraft
+/赛事配置_*.json
+/导出记录/
+
+# Legacy standalone repository and local presentation materials
+/比赛管理系统_追分版_独立运行包/
+/赛事组织系统_项目发布/
+/原创赛道-参赛提交材料模板.docx
+/下一步直播设计.png
+/frontend/frontend/
+
 # Python environments and caches
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+node_modules/
+.screenshots/
+*.tmp
+*.temp
+~$*
 
 # Local assistant/editor state
 .workbuddy/

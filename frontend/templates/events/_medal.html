@@ -1,0 +1,3 @@
+{% macro medal_icon(rank) -%}
+{% if rank in [1,2,3] %}<svg class="placement-medal medal-{{ {1:'gold',2:'silver',3:'bronze'}[rank] }}" width="24" height="28" viewBox="0 0 24 28" role="img" aria-label="{{ {1:'金牌',2:'银牌',3:'铜牌'}[rank] }}"><path d="M4 1h6l5 11-6 3z" fill="#7598cd"/><path d="M14 1h6l-5 14-6-3z" fill="#d9827c"/><circle cx="12" cy="18" r="9" fill="currentColor"/><circle cx="12" cy="18" r="6.6" fill="none" stroke="#ffffff" stroke-opacity=".35"/><text x="12" y="21.7" text-anchor="middle" fill="#263243" font-size="11" font-weight="700" font-family="sans-serif" aria-hidden="true">{{ rank }}</text></svg>{% endif %}
+{%- endmacro %}

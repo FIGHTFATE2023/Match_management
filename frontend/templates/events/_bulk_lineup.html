@@ -1,0 +1,15 @@
+<section class="lineup-stage-head" id="lineup-stage-{{ stage.id }}" data-lineup-card>
+<h3>阶段 {{ stage.ordinal + 1 }} · {{ stage.rules.stage_type }}</h3>
+{% set bulk = stage.bulk_lineup %}
+{% if bulk and bulk.count %}
+<div class="notice error lineup-notice" data-lineup-notice role="alert" tabindex="-1"{% if not bulk.error %} hidden{% endif %}>{{ bulk.error|default('') }}</div>
+<details class="bulk-lineup-editor" id="bulk-editor-{{ stage.id }}"{% if bulk.error %} open{% endif %}>
+<summary><span>统一设置本阶段阵容</span><span class="badge">可统一发布 {{ bulk.count }} 场</span></summary>
+<div class="bulk-lineup-body">
+<p class="muted">在这里设置本阶段通用阵容，将一次保存并发布本队尚未开赛、尚未发布的 {{ bulk.count }} 场对阵。已发布、已开赛的场次保留原安排。</p>
+{% call command('publish_lineup_all',event.id,{'stage_id':stage.id,'entry_id':bulk.entry.id},'lineup-form','bulk-lineup-' ~ stage.id ~ '-' ~ bulk.entry.id) %}
+{% with match={'projects':bulk.projects}, side={'entry':bulk.entry,'editable':true,'side':'a'}, bulk_editor=true %}{% include 'events/_lineup_table.html' %}{% endwith %}
+<div class="lineup-actions"><button type="submit" class="primary">统一发布 {{ bulk.count }} 场</button><span class="muted">仅作用于本阶段</span></div>
+{% endcall %}</div></details>
+{% else %}<div class="notice lineup-notice" data-lineup-notice role="status" tabindex="-1" hidden></div>{% if bulk %}<p class="muted">本阶段暂无可统一发布的对阵，可在下方查看或逐场调整。</p>{% endif %}{% endif %}
+</section>

@@ -1,0 +1,2 @@
+{% set filters = pagination_filters|default({'q':q,'status':status|default(''),'event_id':event_id|default('')}) %}
+{% if pages > 1 %}<nav class="pager" aria-label="分页">{% if page > 1 %}<a class="btn ghost" href="{{ url_for(request.endpoint,page=page-1,**filters) }}">上一页</a>{% endif %}<span>{{ page }} / {{ pages }}</span>{% if page < pages %}<a class="btn ghost" href="{{ url_for(request.endpoint,page=page+1,**filters) }}">下一页</a>{% endif %}</nav>{% endif %}

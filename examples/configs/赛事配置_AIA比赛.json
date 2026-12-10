@@ -1,0 +1,103 @@
+{
+  "format": "赛事配置文件",
+  "version": 4,
+  "exported_at": "2026-12-04T19:03:15+08:00",
+  "event": {
+    "name": "AIA比赛",
+    "participant_count": 12,
+    "execution_rules_version": 1,
+    "tournament_mode": "团体赛（以队伍为单位参赛）",
+    "referee_source": "单独设置裁判",
+    "guess_enabled": "不开设比赛竞猜",
+    "match_end_decider": "由裁判判定",
+    "end_confirm_count": "1",
+    "walkover": "裁判页按钮判定（赛前弃权/迟到判负，系统不计时）",
+    "retirement": "保留已完赛成绩（未打判负）",
+    "forfeit_stats": "仅记胜负，不计净胜局与净胜分",
+    "retirement_scope": "仅当前阶段",
+    "referees": [
+      "张三",
+      "李四",
+      "王五"
+    ],
+    "stages": [
+      {
+        "stage_type": "单循环赛 Round Robin",
+        "grouping_method": "指定组数",
+        "group_count": 4,
+        "advancement_count": 1,
+        "ranking_method": "国际级联（总积分→相互战绩→净胜局→净胜分→抽签）",
+        "scoring_scheme": "追分制（多局累计总分定胜负）",
+        "base_step": 10,
+        "switch_offset": 6,
+        "lineup_lock": "对应项目开赛后锁定",
+        "team_player_rules.max_appearances": 3,
+        "team_player_rules.order_change_by": "由队长修改",
+        "group_assignment": "随机均匀分组",
+        "points_win": 3,
+        "points_loss": 1,
+        "points_forfeit": 0,
+        "best_of_sets": "1局定胜负（紧凑赛程）",
+        "switch_scope": "每个追分段",
+        "team_result_basis": "追分最终累计比分",
+        "ranking_tie_fallback": "抽签",
+        "games": [
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          }
+        ]
+      },
+      {
+        "stage_type": "单败淘汰赛 Single Elimination",
+        "draw_size": 4,
+        "third_place_match": "增设三、四名决赛",
+        "scoring_scheme": "追分制（多局累计总分定胜负）",
+        "base_step": 10,
+        "switch_offset": 6,
+        "lineup_lock": "对应项目开赛后锁定",
+        "team_player_rules.max_appearances": 3,
+        "team_player_rules.order_change_by": "由队长修改",
+        "draw_method": "随机抽签",
+        "best_of_sets": "1局定胜负（紧凑赛程）",
+        "switch_scope": "每个追分段",
+        "team_result_basis": "追分最终累计比分",
+        "games": [
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          },
+          {
+            "type": "无限制双打"
+          }
+        ]
+      }
+    ],
+    "participants": null
+  }
+}

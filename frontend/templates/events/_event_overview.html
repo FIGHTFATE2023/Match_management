@@ -1,0 +1,14 @@
+{% set overview = namespace(total=0,done=0,running=0,ready=0,current=none) %}
+{% for stage in event.stages %}
+{% if stage.state == 'active' and overview.current is none %}{% set overview.current = stage %}{% endif %}
+{% for match in (stage.matches if runtime_admin else stage.schedule_matches) %}
+{% if match.state not in ['bye','not_required','void'] %}
+{% set overview.total = overview.total + 1 %}
+{% if match.state == 'finished' %}{% set overview.done = overview.done + 1 %}{% endif %}
+{% if match.state == 'running' %}{% set overview.running = overview.running + 1 %}{% endif %}
+{% if match.state == 'ready' %}{% set overview.ready = overview.ready + 1 %}{% endif %}
+{% endif %}{% endfor %}{% endfor %}
+<section class="panel event-overview" id="event-overview" aria-label="赛事进度">
+<div class="overview-stage"><span class="muted">{{ '当前阶段' if overview.current else '赛事状态' }}</span><strong>{% if overview.current %}阶段{{ overview.current.ordinal + 1 }} · {{ overview.current.rules.stage_type.split(' ')[0] }}{% else %}{{ runtime_labels.get(event.state,event.state) }}{% endif %}</strong></div>
+<dl class="overview-stats"><div><dt>已完成 / {{ '已编排' if runtime_admin else '已公开' }}</dt><dd>{{ overview.done }} <span>/ {{ overview.total }} 场</span></dd></div><div><dt>进行中</dt><dd>{{ overview.running }} <span>场</span></dd></div>{% if runtime_admin %}<div><dt>待开赛</dt><dd>{{ overview.ready }} <span>场</span></dd></div>{% endif %}</dl>
+</section>

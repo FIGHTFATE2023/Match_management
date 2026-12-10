@@ -1,0 +1,17 @@
+{% extends 'admin/base.html' %}
+{% block title %}删除比赛{% endblock %}
+{% block crumb %}比赛数据管理 / 删除比赛{% endblock %}
+{% block content %}
+<section class="admin-page-head"><div><h1>删除比赛</h1><p>核对赛事信息后，再确认删除。</p></div></section>
+<section class="panel form-panel">
+<h2>{{ event.name }}</h2>
+<p>{{ runtime_labels.get(event.state,event.state) }} · {{ event.stages|length }} 个阶段 · {{ event.people|length }} 个关联账号</p>
+<p class="readonly-note">删除后，这场赛事的参赛名单、关联账号、对阵、比分、逐分记录与竞猜数据将从系统移除。{% if event.state in ['finalized','cancelled'] %}请先导出并保存比赛记录。{% else %}本赛事尚未结束，确认删除将清空当前比赛进度。{% endif %}</p>
+{% if event.state in ['finalized','cancelled'] %}<p><a class="btn ghost" href="{{ url_for('events.export_records',event_id=event.id) }}">导出比赛记录</a> <a class="btn ghost" href="{{ url_for('events.export_html',event_id=event.id) }}">导出离线网页</a></p>{% endif %}
+<form method="post" class="edit-form" data-confirm="确认删除这场赛事及其全部关联账号和比赛数据？">
+<input type="hidden" name="csrf" value="{{ admin_csrf }}">
+<input type="hidden" name="expected_revision" value="{{ event.revision }}">
+<label class="field">输入完整赛事名称以确认删除<input name="confirm_name" required autocomplete="off" placeholder="{{ event.name }}"></label>
+<div class="form-actions"><button class="btn danger" type="submit">确认删除比赛</button><a class="btn ghost" href="{{ url_for('events.admin_competitions') }}">取消</a></div>
+</form></section>
+{% endblock %}

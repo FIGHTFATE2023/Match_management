@@ -1,0 +1,49 @@
+{% set entry_label = '队伍' if event.is_team_event else '选手' %}
+{% from 'events/_collapse_button.html' import collapse_button %}
+{% from 'events/_game_type.html' import game_type %}
+{% set match_template = 'events/_guess_match.html' if page|default('schedule') == 'guess' else 'events/_schedule_match.html' %}
+{% set entry_unit = '队' if event.is_team_event else '人' %}
+{% set search_label = '搜索队员姓名、队伍或类别' if event.is_team_event else '搜索选手姓名或类别' %}
+<section class="panel filter-panel">
+<div class="panel-head"><h2>查找比赛</h2>{% if event.actor.entry_id %}<button type="button" id="filter-mine" data-entry-id="{{ event.actor.entry_id }}" aria-pressed="false">{{ '本队比赛' if event.is_team_event else '我的比赛' }}</button>{% endif %}</div>
+<div class="filter-row"><label class="schedule-search"><span class="sr-only">{{ search_label }}</span><input id="filter-q" type="search" placeholder="{{ search_label }}" autocomplete="off"></label><button type="button" id="filter-clear">清除筛选</button></div>
+<div class="schedule-status-filter" role="group" aria-label="比赛状态筛选">
+{% for value,label in [('all','全部'),('running','进行中'),('pending','待开始'),('finished','已结束')] %}<button type="button" data-schedule-status="{{ value }}" aria-pressed="{{ 'true' if value == 'all' else 'false' }}">{{ label }}</button>{% endfor %}
+</div>
+<div class="filter-summary"><span class="muted" id="filter-count" role="status"></span><div class="group-header-actions"><span class="muted" id="filter-selected">全部比赛</span><span>高级筛选</span>{{ collapse_button('filter-toggle','filter-extra','高级筛选',expanded=False) }}</div></div>
+<div id="filter-extra" hidden>
+<div class="filter-row" id="group-filter-row"{% if not event.schedule_group_filters %} hidden{% endif %}><span class="filter-label">组别</span><div class="check-group" data-filter="group">{% for group in event.schedule_group_filters %}<label class="check-chip"><input type="checkbox" value="{{ group.id }}"><span>{{ group.label }}</span></label>{% endfor %}</div></div>
+<div class="filter-row"><span class="filter-label">{{ entry_label }}</span><div class="check-group" data-filter="team">{% for entry in event.entries %}<label class="check-chip"><input type="checkbox" value="{{ entry.id }}"><span>{{ entry.name }}</span></label>{% endfor %}</div></div>
+<div class="filter-row"><span class="filter-label">类别</span><div class="check-group" data-filter="event">{% for kind in event.schedule_kinds %}<label class="check-chip"><input type="checkbox" value="{{ kind }}">{{ game_type(kind,event.schedule_colors) }}</label>{% endfor %}</div></div>
+</div>
+</section>
+{% if page|default('schedule') == 'schedule' %}{% include 'events/_schedule_live.html' %}{% endif %}
+<h2 class="schedule-results-title" id="schedule-results-title" tabindex="-1">筛选结果</h2>
+<div id="filter-chips" class="filter-chips" aria-label="当前筛选条件"></div>
+<div id="schedule-list" aria-labelledby="schedule-results-title">
+{% for stage in event.stages %}<section data-schedule-stage data-stage-key="{{ stage.id }}" id="schedule-stage-{{ stage.id }}">
+<header class="sticky-stage"><h2>阶段{{ stage.ordinal + 1 }} · {{ stage.rules.stage_type.split(' ')[0] }}</h2><div class="group-header-actions"><span class="badge">{{ runtime_labels.get(stage.state,stage.state) }}</span>{{ collapse_button('schedule-stage-toggle-' ~ stage.id,'schedule-stage-body-' ~ stage.id,'阶段' ~ (stage.ordinal + 1) ~ '赛程',stage=True) }}</div></header>
+<div id="schedule-stage-body-{{ stage.id }}" data-stage-body>
+{% if not stage.schedule_matches and not stage.schedule_groups %}<p class="panel muted">本阶段赛程尚未发布。</p>{% endif %}
+{% for group in stage.schedule_groups %}
+<section class="panel schedule-group" data-schedule-group data-group="{{ group.key }}" data-group-key="{{ group.id }}">
+<div class="panel-head sticky-group"><h3>{{ group.label }}</h3><div class="group-header-actions">{% if not event.is_team_event or not group.complete %}<span class="badge group-waiting">{% if event.is_team_event %}等待发布 · {{ group.completed_count }}/{{ group.teams|length }}{{ entry_unit }}{% else %}{{ group.teams|length }}{{ entry_unit }}参赛{% endif %}</span>{% endif %}{{ collapse_button('group-toggle-' ~ stage.id ~ '-' ~ group.key,'group-body-' ~ stage.id ~ '-' ~ group.key,group.label,True) }}</div></div>
+<div id="group-body-{{ stage.id }}-{{ group.key }}" data-group-body>
+{% if not group.complete %}<div data-sync-key="group-pending-{{ group.id }}" data-schedule-group-pending data-teams="{{ group.teams|map(attribute='id')|join(' ') }}" data-events="{{ group.kinds|tojson|forceescape }}" data-search="{{ group.label }} {{ group.teams|map(attribute='name')|join(' ') }} {{ group.kinds|join(' ') }}">{% endif %}
+{% if event.is_team_event and not group.complete %}
+<p class="muted group-description">部分场次待发布，仅隐藏这些场次的未开赛对局；其他已发布对局、已完成和正在进行的对局保留。</p>
+<ul class="group-publications">{% for team in group.teams %}<li class="group-team {{ 'is-complete' if team.complete else 'is-pending' }}" data-team-publication="{{ team.id }}">
+<strong>{{ team.name }}</strong><span>{{ ('已就绪' if team.exempt else '已完成发布') if team.complete and team.total else ('无需发布' if not team.total else '待完成发布') }}</span><small>{{ team.published }}/{{ team.total }}场已发布{% if team.exempt %} · {{ team.exempt }}场已处理，无需发布{% endif %}</small>
+</li>{% endfor %}</ul>
+{% endif %}
+{% if not group.complete %}</div>{% endif %}
+{% if group.matches %}
+<div class="group-match-list" data-sync-key="group-matches-{{ group.id }}">{% for match in group.matches %}{% include match_template %}{% endfor %}</div>
+{% endif %}</div></section>{% endfor %}
+{% if not stage.schedule_groups %}
+<div class="group-match-list" data-sync-key="stage-matches-{{ stage.id }}">
+{% for match in stage.schedule_matches %}
+{% include match_template %}
+{% endfor %}</div>{% endif %}</div></section>{% endfor %}
+</div>
+<p class="panel muted" id="filter-empty" hidden>没有符合筛选条件的对阵。</p>

@@ -1,0 +1,8 @@
+<nav class="function-nav" aria-label="功能导航">
+{% for target,label in [('home','首页'),('schedule','查看赛程'),('guess','比赛竞猜'),('standings','积分榜单'),('referee','裁判台'),('live','赛事直播')] %}
+{% if (target != 'referee' or 'referee' in event.actor.roles) and (target != 'guess' or (event.config.guess_enabled == '开设比赛竞猜' and event.actor.can_guess)) and (target != 'live' or event.live_feeds) %}
+<a class="button{{ ' is-active' if page == target }}" href="{{ url_for('events.board',event_id=event.id,page=target) }}"{% if page == target %} aria-current="page"{% endif %}{% if target == 'schedule' %} data-schedule-link aria-label="查看赛程{{ '，有比赛正在进行' if event.schedule_live else '' }}"{% endif %}>{{ label }}{% if target == 'schedule' %}<span class="live-dot" data-schedule-live aria-hidden="true"{% if not event.schedule_live %} hidden{% endif %}></span>{% endif %}</a>
+{% endif %}{% endfor %}
+{% set scoring_schemes = event.stages|map(attribute='rules.scoring_scheme')|unique|list %}
+<span class="version-badge">{{ '团体赛' if '团体' in event.config.tournament_mode else '个人赛' }} · {{ event.stages|length }}阶段{% if scoring_schemes|length == 1 %} · {{ scoring_schemes[0].split('（')[0] }}{% else %}{% for stage in event.stages %} · 阶段{{ stage.ordinal + 1 }}：{{ stage.rules.scoring_scheme.split('（')[0] }}{% endfor %}{% endif %}</span>
+</nav>

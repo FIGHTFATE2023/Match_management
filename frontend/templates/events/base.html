@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <title>{% block title %}赛事中心{% endblock %}</title>
+  <script src="{{ url_for('static',filename='events/theme.js') }}?v=theme1-round2"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='events/runtime.css') }}?v={{ asset_v }}-bulkeditor2-allvs2-guide1-replacement1-mobile5-gold1-champion3-collapse1-compact1-medals1-schedulecard2-marquee5-placement1-fullbracket1-overflow1-sticky1-gamecolors1-live5scene-priorityui1-round2-matchgrid2-pointsjump3-directorygap1-priority3-navigation1-filterclean1">
+  {% if page == 'live' %}<link rel="stylesheet" href="{{ url_for('static',filename='events/live-intro.css') }}?v={{ asset_v }}-intro7-endingsequence"><link rel="stylesheet" href="{{ url_for('static',filename='events/live-score-effects.css') }}?v={{ asset_v }}-scorefx12-streakforms">{% endif %}
+  {% if page in ['referee','live'] %}<link rel="stylesheet" href="{{ url_for('static',filename='events/referee-break.css') }}?v={{ asset_v }}-break7-horizontalentry">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static',filename='credential-visibility.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='events/theme.css') }}?v=theme1-round2">
+  <link rel="stylesheet" href="{{ url_for('static',filename='project-footer.css') }}?v=footer1">
+<meta name="theme-color" content="#151c26" data-app-theme-color>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="{{ url_for('static',filename='mobile.css') }}?v=round2">
+<link rel="stylesheet" href="{{ url_for('static',filename='events/sync-status.css') }}?v=round2-heading2">
+<link rel="stylesheet" href="{{ url_for('static',filename='ui-foundations.css') }}?v=foundations3">
+</head>
+{% set person_logged_in = event is defined and event.actor is defined and event.actor.name %}
+<body class="site-with-footer{{ ' solo-match-grid-page' if page|default('') in ['schedule','guess'] and not event.is_team_event else '' }}"><header class="site-head"><div class="site-brand"><a class="brand" href="{{ url_for('events.board',event_id=event.id,page='home') if person_logged_in else url_for('events.index') }}"><span class="brand-text" data-marquee title="{{ event.name if person_logged_in else '比赛管理系统' }}"><span class="marquee-inner">{{ event.name if person_logged_in else '比赛管理系统' }}</span></span></a>
+{% if person_logged_in %}{% include 'shared/_sync_status.html' %}{% endif %}</div>
+  <nav class="head-actions" aria-label="账户导航">
+  {% include 'events/_theme_toggle.html' %}
+  {% if not person_logged_in %}<a href="{{ url_for('events.admin_dashboard') }}">后台管理</a>{% endif %}
+  {% if person_logged_in %}
+  <form method="post" action="{{ url_for('events.logout',event_id=event.id) }}">
+    <input type="hidden" name="csrf" value="{{ event_csrf }}">
+    <button type="submit">退出登录</button>
+  </form>
+  {% endif %}</nav>
+</header><main>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="notice {{ category }}" role="status">{{ message }}</div>{% endfor %}{% endwith %}
+<div id="runtime-error" class="notice error" role="alert" hidden></div>
+{% block content %}{% endblock %}
+</main>
+{% include 'shared/_project_footer.html' %}
+{% if person_logged_in %}<script src="{{ url_for('static',filename='events/nav-live.js') }}?v={{ asset_v }}-navlive1-round2"></script>{% endif %}
+<script src="{{ url_for('static',filename='events/sync-status.js') }}?v=round2"></script>
+<script src="{{ url_for('static',filename='events/marquee-title.js') }}?v={{ asset_v }}-marquee5-round2"></script><script src="{{ url_for('static',filename='events/partial.js') }}?v={{ asset_v }}-partial4-formaction-round2"></script>{% if person_logged_in and event.celebration is defined %}{% include 'events/_champion_dialog.html' %}{% endif %}<button type="button" class="back-to-top" id="back-to-top" aria-label="返回顶部" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><script src="{{ url_for('static',filename='credential-visibility.js') }}"></script><script src="{{ url_for('static',filename='back-to-top.js') }}"></script>{% block scripts %}{% endblock %}</body></html>

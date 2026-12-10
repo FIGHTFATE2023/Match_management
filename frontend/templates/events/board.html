@@ -1,0 +1,75 @@
+{% extends 'events/base.html' %}
+{% from 'events/_forms.html' import command with context %}
+{% block title %}{{ event.name }} · 比赛管理系统{% endblock %}
+{% block content %}
+{% set team = my_team(event) if event.is_team_event else none %}
+{% set personal_player = not event.is_team_event and event.actor.entry_id %}
+<div id="event-runtime" {% if page == 'home' and team %} data-team-home data-sync-url="{{ url_for('events.board',event_id=event.id,page='home') }}"{% endif %} {% if page == 'referee' %} data-referee-page data-sync-url="{{ url_for('events.board',event_id=event.id,page='referee') }}"{% endif %} {% if page == 'schedule' %} data-schedule-page data-sync-url="{{ url_for('events.board',event_id=event.id,page='schedule') }}"{% endif %} {% if page == 'live' %} data-live-page data-sync-url="{{ url_for('events.live_info',event_id=event.id) }}"{% endif %} data-event-id="{{ event.id }}" data-revision="{{ event.revision }}" data-revision-url="{{ url_for('events.revision',event_id=event.id) }}">
+{% if page == 'guess' and event.config.guess_enabled == '开设比赛竞猜' %}<div id="guess-controller" data-guess-page data-game-label="项竞猜" data-csrf="{{ event_csrf }}" data-sync-url="{{ url_for('events.board',event_id=event.id,page='guess') }}" data-save-url="{{ url_for('events.command',event_id=event.id,action='save_guess') }}" data-cancel-url="{{ url_for('events.command',event_id=event.id,action='cancel_guess') }}">{% endif %}
+{% include 'events/_nav.html' %}
+{% if page == 'referee' %}<p class="referee-save-status" id="referee-save-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">计分操作将自动保存</p>{% include 'events/_referee_active.html' %}{% endif %}
+<section id="runtime-hero" class="hero{{ ' home-hero' if page == 'home' else ' function-hero' }} {{ 'captain-hero' if team and team.is_captain else 'spectator-hero' if not team and not personal_player and not runtime_admin else '' }}">
+<div><p class="eyebrow">{{ event.name }} · {{ runtime_labels.get(event.state,event.state) }}</p>
+{% if page == 'home' %}
+<h1>{{ event.actor.name }}，欢迎回来</h1>
+<p class="identity-summary">{% if personal_player %}参赛选手{% elif team %}{{ team.name }} · {{ '队长' if team.is_captain else '队员' }}{% elif 'referee' in event.actor.roles %}裁判{% else %}观众{% endif %}{% if (team or personal_player) and 'referee' in event.actor.roles %} · 裁判{% endif %}</p>
+{% if event.actor.replacement %}<p class="replacement-summary">你接替了{{ event.actor.replacement.role }}「{{ event.actor.replacement.from }}」{% if event.actor.replacement.previous_names|length > 1 %}（曾用名：{{ event.actor.replacement.previous_names[1:]|join('、') }}）{% endif %}，{% if 'player' in event.actor.roles %}后续未完成对局由你继续参赛，历史成绩保留原姓名标注。{% else %}后续以当前身份参与本赛事。{% endif %}</p>{% endif %}
+<p>{% if personal_player %}查看我的对阵、比赛进度和个人积分，在赛程页关注实时比分。{% elif team and team.is_captain %}你负责本队出场安排，确认后发布；项目与锁定规则按本阶段配置执行。{% elif team %}查看本队成员和出场安排，在赛程页关注实时比赛。{% else %}查看参赛名单、公开赛程与积分榜单。{% endif %}</p>
+{% else %}<h1>{{ {'schedule':'查看赛程','guess':'比赛竞猜','standings':'积分榜单','referee':'裁判台','live':'赛事直播'}[page] }}</h1>
+<p>{% if page == 'referee' and event.state == 'finalized' %}本届赛事已圆满结束。感谢各位裁判的认真执裁与辛勤付出，感谢你们为每一场比赛守护公平、记录精彩。期待下次赛场再会！{% else %}{{ {'schedule':'查看各阶段对阵、出场人员与实时比分。','guess':'预测比赛胜方，查看自己的竞猜记录。','standings':'查看分组积分、选手积分、最终名次与竞猜积分。','referee':'选择对阵、填写场地并接管执裁。','live':'在线观看赛事直播。'}[page] }}{% endif %}</p>{% endif %}
+</div></section>
+{% if page == 'live' %}
+  {% if live_context.feeds|length > 1 %}
+  <nav class="live-feed-switch" aria-label="切换现场">
+  {% for feed in live_context.feeds %}
+  <a class="live-feed-chip{{ ' is-active' if live_context.selected and feed.court == live_context.selected.court and feed.id == live_context.selected.id }}" data-live-feed-court="{{ feed.court }}" href="{{ url_for('events.board',event_id=event.id,page='live',court=feed.court) if feed.court else url_for('events.board',event_id=event.id,page='live') }}" title="场地 {{ feed.court }}">{{ feed.display }}</a>
+  {% endfor %}
+  </nav>
+  {% endif %}
+{% endif %}
+{% if page not in ['schedule','guess','referee'] and not (page == 'home' and team) %}<div id="runtime-update" class="notice" hidden></div>{% endif %}
+{% if page == 'home' %}
+{% if team or personal_player %}{% include 'events/_home_focus.html' %}{% endif %}
+{% include 'events/_event_overview.html' %}
+{% if team %}
+<section id="my-lineups"><h2>本队出场安排</h2>
+{% for stage in event.stages %}
+{% if stage.matches|selectattr('is_mine')|list %}{% include 'events/_bulk_lineup.html' %}{% endif %}
+{% for match in stage.matches if match.is_mine %}
+<section class="panel" id="match-{{ match.id }}" data-lineup-card>{% include 'events/_lineup_notice.html' %}<div class="panel-head"><h3>阶段{{ stage.ordinal + 1 }} · {{ match.label_a }} 对 {{ match.label_b }}</h3><span class="badge">{{ '本队已发布' if event.actor.entry_id in match.published else '待队长发布' }}</span></div>
+<p class="muted">{{ match.projects|length }}项 · {{ runtime_labels.get(match.state,match.state) }} · {{ stage.rules.lineup_lock }}</p>
+{% include 'events/_lineup.html' %}
+</section>{% endfor %}{% endfor %}
+{% if not event.stages|map(attribute='matches')|sum(start=[])|selectattr('is_mine')|list %}<p class="panel muted" data-lineup-empty>本队赛程尚未发布，请等待组织者发布阶段赛程。</p>{% endif %}
+</section>
+{% elif personal_player %}{% include 'events/_personal_matches.html' %}
+{% else %}{% include 'events/_directory.html' %}{% endif %}
+{% include 'events/_identity.html' %}
+{% if event.guide is defined %}{% include 'events/_guide.html' %}{% endif %}
+{% include 'events/_passcode.html' %}
+{% elif page == 'schedule' %}
+{% include 'events/_schedule.html' %}
+{% elif page == 'referee' %}
+{% include 'events/_referee.html' %}
+{% elif page == 'standings' %}
+<div class="section-toolbar">
+<nav class="section-tabs" data-section-navigation="standings" aria-label="榜单分区"><a href="#team-standings">{{ '队伍成绩' if event.is_team_event else '阶段成绩' }}</a><a href="#player-standings">个人积分</a>{% if event.config.guess_enabled == '开设比赛竞猜' %}<a href="#guess-standings">竞猜积分</a>{% endif %}<a href="#results">最终名次</a></nav>
+<label class="stage-switch">阶段<select data-stage-switch="team-standings" aria-label="切换榜单阶段"><option value="all">全部阶段</option>{% for stage in event.stages if stage.state not in ['pending','prepared'] %}<option value="{{ stage.id }}">阶段{{ stage.ordinal + 1 }} · {{ stage.rules.stage_type.split(' ')[0] }}</option>{% endfor %}</select></label>
+</div>
+<div id="team-standings" data-section-panel="standings" data-stage-scope>
+{% set team_points = namespace(found=false,published=0) %}
+{% for stage in event.stages %}{% if stage.state not in ['pending','prepared'] %}{% set team_points.published = team_points.published + 1 %}{% endif %}{% if stage.state not in ['pending','prepared'] and not stage.knockout %}{% for group in stage.standings %}{% for row in group.rows %}{% if row.entry == event.actor.entry_id %}{% set team_points.found = true %}{% endif %}{% endfor %}{% endfor %}{% for row in stage.results.rows|default([]) %}{% if row.entry == event.actor.entry_id %}{% set team_points.found = true %}{% endif %}{% endfor %}{% endif %}{% include 'events/_stage.html' %}{% endfor %}
+{% if not team_points.published %}<p class="notice" data-team-points-empty>尚无公开阶段成绩，赛程发布后可在此查看。</p>{% elif event.is_team_event and event.actor.entry_id and not team_points.found %}<p class="notice" data-team-points-empty>本队暂无阶段积分记录。循环赛积分在阶段发布后显示；淘汰赛请查看上方对阵图中的晋级情况。</p>{% endif %}
+</div>
+{% include 'events/_guesses.html' %}{% include 'events/_results.html' %}
+{% elif page == 'guess' %}
+{% if event.config.guess_enabled == '开设比赛竞猜' %}
+{% include 'events/_guess.html' %}
+{% else %}<p class="panel muted">本赛事未开设比赛竞猜。</p>{% endif %}
+{% elif page == 'live' %}
+{% include 'events/_live.html' %}
+{% endif %}
+{% if page == 'guess' and event.config.guess_enabled == '开设比赛竞猜' %}</div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='events/section-navigation.js') }}?v=sections2"></script>{% if page == 'home' %}<script src="{{ url_for('static',filename='events/directory.js') }}?v=directory2"></script>{% endif %}<script src="{{ url_for('static',filename='events/runtime.js') }}?v={{ asset_v }}-partial1-bulklineup2-live3-guide2-replacement1-priorityui1-round2"></script>{% if page in ['schedule','guess'] %}<script src="{{ url_for('static',filename='events/schedule.js') }}?v={{ asset_v }}-mobile8-partial1-stagefilters-priorityui1-round2-priority3-navigation1-filterclean1"></script>{% endif %}{% if page == 'guess' %}<script src="{{ url_for('static',filename='events/guess.js') }}?v={{ asset_v }}-partial2-projectwinner-round2"></script>{% endif %}{% if page == 'referee' %}<script src="{{ url_for('static',filename='events/referee-break.js') }}?v={{ asset_v }}-break6-minutes"></script><script src="{{ url_for('static',filename='events/referee.js') }}?v={{ asset_v }}-mobile8-restlive-nextmatch1-priorityui1-round2"></script>{% endif %}{% if page == 'standings' %}<script src="{{ url_for('static',filename='events/standings.js') }}?v={{ asset_v }}-1-round2-pointsjump3-navigation1"></script><script src="{{ url_for('static',filename='events/knockout.js') }}?v={{ asset_v }}-partial1-overflow1-sticky1"></script>{% endif %}{% if page == 'live' %}<script src="{{ url_for('static',filename='events/referee-break.js') }}?v={{ asset_v }}-break6-minutes"></script><script src="{{ url_for('static',filename='events/live.js') }}?v={{ asset_v }}-scene18-endingsequence-round2"></script>{% endif %}{% endblock %}

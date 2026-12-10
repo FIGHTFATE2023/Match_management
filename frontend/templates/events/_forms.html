@@ -1,0 +1,8 @@
+{% macro command(action, event_id, fields={}, cls='', form_id='', hidden=False) -%}
+<form{% if form_id %} id="{{ form_id }}"{% endif %}{% if hidden %} hidden{% endif %} method="post" action="{{ url_for('events.admin_command' if runtime_admin else 'events.command',event_id=event_id,action=action) }}" class="{{ cls }}"{% if action == 'prepare_stage' %} data-partial-card{% endif %}{% if page|default('') == 'referee' %} data-referee-command{% endif %}{% if action in ['add_point','undo_point','mark_switched'] %} data-score-form{% endif %}{% if action in ['save_lineup','publish_lineup','unpublish_lineup','publish_lineup_all'] %} data-lineup-form data-return-url="{{ url_for('events.admin_event',event_id=event_id) if runtime_admin else url_for('events.board',event_id=event_id,page=page|default('home')) }}#{{ 'lineup-stage-' ~ fields.stage_id if action == 'publish_lineup_all' and fields.stage_id else 'match-' ~ fields.match_id }}"{% endif %}>
+<input type="hidden" name="csrf" value="{{ event_csrf }}"><input type="hidden" name="request_id" value="{{ new_request_id() }}">
+<input type="hidden" name="return_page" value="{{ page|default('home') }}">
+{% for key,value in fields.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+{{ caller() }}
+</form>
+{%- endmacro %}

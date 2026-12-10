@@ -1,0 +1,26 @@
+{% if '团体' in event.config.tournament_mode %}
+{% for side in match.lineup_sides %}
+{% if page|default('home') != 'home' or runtime_admin or side.entry.id == event.actor.entry_id %}
+<div class="lineup unified-lineup">
+{% if page|default('home') != 'home' or runtime_admin %}<h4>{{ side.entry.name }} · 出场安排 <span class="badge">{{ '已发布' if side.entry.id in match.published else '待发布' }}</span></h4>{% endif %}
+{% set form_id = 'lineup-' ~ match.id ~ '-' ~ side.entry.id %}
+{% if side.editable %}
+{% call command('save_lineup',event.id,{'match_id':match.id,'entry_id':side.entry.id},'lineup-form',form_id) %}
+{% include 'events/_lineup_table.html' %}
+{% endcall %}
+{% else %}{% include 'events/_lineup_table.html' %}{% endif %}
+{% if side.withdrawable %}<p class="muted">已发布，人员已锁定。需要调整时，请先撤回本队发布。</p>{% endif %}
+{% if side.editable or side.publishable or side.withdrawable %}
+<div class="lineup-actions">
+{% if side.editable %}<button type="submit" form="{{ form_id }}">保存出场安排</button>{% endif %}
+{% if side.publishable %}
+{% call command('publish_lineup',event.id,{'match_id':match.id,'entry_id':side.entry.id},'inline-form') %}<button class="primary">仅发布本场</button>{% endcall %}
+{% endif %}
+{% if side.withdrawable %}
+{% call command('unpublish_lineup',event.id,{'match_id':match.id,'entry_id':side.entry.id},'inline-form') %}<button>撤回本队发布</button>{% endcall %}
+{% endif %}
+</div>
+
+{% endif %}
+</div>
+{% endif %}{% endfor %}{% endif %}

@@ -1,0 +1,5 @@
+{% extends 'admin/base.html' %}
+{% block title %}暂时无法执行{% endblock %}
+{% block content %}
+<section class="panel"><h1>暂时无法执行</h1><p>{{ message }}</p><a class="btn ghost" href="{{ url_for('events.admin_competitions') }}">返回赛事管理</a></section>
+{% endblock %}

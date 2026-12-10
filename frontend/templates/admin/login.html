@@ -2,23 +2,31 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <title>后台登录 · 比赛管理系统</title>
-  <link rel="stylesheet" href="/static/admin.css?v={{ asset_v }}">
+  <link rel="stylesheet" href="/static/admin.css?v={{ asset_v }}-round2">
+  <link rel="stylesheet" href="{{ url_for('static',filename='credential-visibility.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='project-footer.css') }}?v=footer1">
+<meta name="theme-color" content="#151c26">
+<link rel="stylesheet" href="{{ url_for('static',filename='mobile.css') }}?v=round2">
+<link rel="stylesheet" href="{{ url_for('static',filename='events/sync-status.css') }}?v=round2">
+<link rel="stylesheet" href="{{ url_for('static',filename='ui-foundations.css') }}?v=foundations3">
 </head>
-<body class="admin-login-page">
+<body class="admin-login-page site-login-with-footer">
   <main class="admin-login-card">
     <div class="admin-brand admin-brand-center">
       <span class="admin-brand-mark" aria-hidden="true">管</span>
       <div>
         <strong>后台管理</strong>
-        <small>直接维护前台真实比赛与名单</small>
+        <small>赛事组织者登录</small>
       </div>
     </div>
 
+    {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash flash-{{ 'error' if category == 'error' else 'ok' }}" role="status"><span>{{ message }}</span></div>{% endfor %}{% endwith %}
+
     {% if error %}<div class="flash flash-error" role="alert"><span class="flash-icon">!</span><span>{{ error }}</span></div>{% endif %}
 
-    <form method="post" action="{{ url_for('admin.login') }}" class="admin-login-form">
+    <form method="post" action="{{ url_for('events.admin_login') }}" class="admin-login-form">
       <input type="hidden" name="csrf" value="{{ admin_csrf }}">
       <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
       <label class="field">
@@ -26,13 +34,15 @@
         <input type="text" name="username" autocomplete="username" placeholder="admin" required autofocus>
       </label>
       <label class="field">
-        <span>密码</span>
-        <input type="password" name="password" autocomplete="current-password" placeholder="请输入密码" required>
+        <span>验证码</span>
+        <input type="password" name="password" autocomplete="current-password" placeholder="请输入验证码" required>
       </label>
       <button class="btn primary btn-block" type="submit">登录后台</button>
     </form>
-    <p class="admin-login-hint">默认账号 admin / admin123，登录后请及时修改密码或限制访问范围。</p>
-    <a class="admin-back-link" href="/">← 返回前台</a>
+    <p class="admin-login-hint">管理员账号与参赛人员的姓名、验证码分别登录。</p>
+    <a class="admin-back-link" href="{{ url_for('events.index') }}">← 返回前台</a>
   </main>
+  {% include 'shared/_project_footer.html' %}
+<script src="{{ url_for('static',filename='credential-visibility.js') }}"></script>
 </body>
 </html>

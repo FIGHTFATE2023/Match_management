@@ -1,0 +1,37 @@
+{% from 'events/_game_type.html' import game_type %}
+<div id="referee-list">
+{% for stage in event.stages if stage.state not in ['pending','prepared'] %}
+<section class="referee-stage"><header class="sticky-stage"><h2>阶段{{ stage.ordinal + 1 }} · {{ stage.rules.stage_type.split(' ')[0] }}</h2><span class="badge">{{ runtime_labels.get(stage.state,stage.state) }}</span></header>
+{% for match in stage.matches if match.state in ['ready','running'] %}
+<section class="panel referee-match" id="match-{{ match.id }}" data-lineup-card>
+{% include 'events/_lineup_notice.html' %}
+<div class="panel-head"><h3>{{ match.label_a }} VS {{ match.label_b }}</h3><span class="badge">{{ runtime_labels.get(match.state,match.state) }}</span></div>
+<p class="muted">{{ match.bracket_label }} · 第{{ match.round_no }}轮 · 第{{ match.slot_no }}场</p>
+{% if event.is_team_event and not match.lineups_public %}<p class="muted">双方阵容发布后可开始对局。</p>{% endif %}
+<div class="referee-projects">{% for project in match.projects %}
+<article class="game-card referee-project" style="--game-color:{{ event.schedule_colors[project.kind] }}" id="referee-project-{{ project.id }}">
+<div class="panel-head game-card-head"><span class="game-index">第{{ project.sequence }}项{{ ' · 加赛' if project.weight == 0 }}</span>{{ game_type(project.kind,event.schedule_colors) }}{% include 'events/_game_state.html' %}</div>
+{% if project.state == 'running' %}<p class="muted">场地：{{ project.court }} · 裁判：{{ project.referee }}</p>{% endif %}
+{% include 'events/_referee_players.html' %}
+{% if project.start_available %}
+{% call command('start_project',event.id,{'project_id':project.id},'referee-start') %}
+<label class="sr-only" for="court-{{ project.id }}">第{{ project.sequence }}项实际场地</label><input id="court-{{ project.id }}" name="court" maxlength="20" value="{{ project.court }}" placeholder="场地序号" required>
+<button class="primary"{% if not project.can_start %} disabled{% endif %}>{{ '开始第' ~ project.start_number ~ '小局' if project.start_number > 1 else '确认开始' }}</button>
+{% endcall %}
+{% elif project.state == 'pending' and project.score_display.chase %}<p class="referee-note muted">上一局结束后开放开始。</p>
+{% elif project.can_score and project.state == 'running' %}<a class="button" href="#set-{{ project.score_display.current.id }}">继续记分 ↑</a>{% endif %}
+</article>{% endfor %}</div>
+{% if match.can_adjudicate %}
+<details class="referee-exception" id="walkover-{{ match.id }}"><summary>{{ '后续比赛无法继续：弃权或迟到判负' if match.state == 'running' else '赛前弃权或迟到判负' }}</summary>
+<p class="muted">{% if match.state == 'running' %}已完成小局的比分和统计保留，未开始的对局及正在进行但未完成的小局作废；整场胜负按裁定胜方登记。{% else %}填写场地与裁定原因后一次提交，无需先登记执裁。{% endif %}</p>
+{% call command('walkover',event.id,{'match_id':match.id},'stack') %}
+<label>实际场地<input id="walkover-court-{{ match.id }}" name="court" maxlength="20" value="{{ match.adjudication_court }}" placeholder="例如1号场" required></label>
+<label>裁定胜方<select id="walkover-winner-{{ match.id }}" name="winner"><option value="{{ match.entry_a }}">{{ match.label_a }}</option><option value="{{ match.entry_b }}">{{ match.label_b }}</option></select></label>
+<label>裁定原因<input id="walkover-reason-{{ match.id }}" name="reason" placeholder="{{ '例如：客队迟到15分钟或无法继续参赛' if event.is_team_event else '例如：选手迟到或无法继续参赛' }}" required></label>
+<button>登记裁定结果</button>
+{% endcall %}
+</details>{% endif %}
+</section>{% endfor %}</section>{% endfor %}
+</div>
+<div class="referee-modal-overlay" id="referee-modal" role="dialog" aria-modal="true" aria-labelledby="referee-modal-title" hidden>
+<div class="referee-modal-card"><div class="referee-modal-icon" id="referee-modal-icon" aria-hidden="true">⇄</div><h2 id="referee-modal-title"></h2><p id="referee-modal-text"></p><div class="referee-modal-actions"><button type="button" class="primary" id="referee-modal-confirm"></button><button type="button" id="referee-modal-back"></button></div><p id="referee-modal-error" class="notice error" role="alert" hidden></p></div></div>

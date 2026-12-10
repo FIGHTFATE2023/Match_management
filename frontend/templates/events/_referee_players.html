@@ -1,0 +1,8 @@
+<div class="score-card-body referee-players-row">
+{% for side in ['a','b'] %}{% if side == 'b' %}<span class="muted">{% if project.score_display.current %}{{ project.score_display.current.score_a }} : {{ project.score_display.current.score_b }}{% else %}VS{% endif %}</span>{% endif %}
+<div class="score-card-side{{ ' is-right' if side == 'b' }}">{% if event.is_team_event %}<small>{{ match['label_' ~ side] }}</small>{% endif %}<div class="score-player-line"><strong>{% if not event.is_team_event %}{{ project.get('label_' ~ side, match['label_' ~ side]) }}{% else %}{{ (project.get('display_lineup_' ~ side, project['lineup_' ~ side])|join(' / ') or '待安排') if project['lineup_' ~ side ~ '_visible'] else '阵容待公开' }}{% endif %}</strong></div>
+{% if event.is_team_event %}
+{% for lineup_side in match.lineup_sides if lineup_side.side == side and lineup_side.editable %}
+{% call command('save_lineup',event.id,{'match_id':match.id,'entry_id':lineup_side.entry.id},'referee-lineup','referee-lineup-' ~ project.id ~ '-' ~ side) %}
+{% for slot in range(project.lineup_size) %}<label><span class="sr-only">第{{ project.sequence }}项{{ lineup_side.entry.name }}出场选手{{ slot + 1 }}</span><select id="referee-select-{{ project.id }}-{{ side }}-{{ slot }}" name="lineup_{{ project.sequence }}" data-project-sequence="{{ project.sequence }}"><option value="">请选择</option>{% for member in lineup_side.entry.members %}<option value="{{ member.name }}"{% if project['lineup_' ~ side][slot]|default('') == member.name %} selected{% endif %}>{{ member.name }}</option>{% endfor %}</select></label>{% endfor %}<button>保存本项人员</button>
+{% endcall %}{% endfor %}{% endif %}</div>{% endfor %}</div>

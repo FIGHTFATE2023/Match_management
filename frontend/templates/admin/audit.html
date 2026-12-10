@@ -1,0 +1,11 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<section class="panel">
+  <h1>{{ event.name }} · 操作档案</h1>
+  <p><a href="{{ url_for('events.admin_event', event_id=event.id) }}">返回赛事</a> · <a href="{{ url_for('events.audit_download', event_id=event.id) }}">下载完整档案 JSON</a></p>
+  <p>回退前的赛程、阵容、比分与得分流水保存在 rollback_archive 记录内。</p>
+  {% for record in records %}
+  <details><summary>{{ record.created_at }} · {{ record.action }} · {{ record.actor }}</summary><pre>{{ record.payload|tojson(indent=2) }}</pre></details>
+  {% endfor %}
+</section>
+{% endblock %}

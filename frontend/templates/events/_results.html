@@ -1,0 +1,80 @@
+{% from 'events/_collapse_button.html' import collapse_button %}
+{% from 'events/_medal.html' import medal_icon %}
+{% macro place_title(rank, knockout) -%}
+{%- if knockout -%}
+{%- if rank == 1 -%}冠军
+{%- elif rank == 2 -%}亚军
+{%- elif rank == 3 -%}季军
+{%- elif rank <= 4 -%}四强
+{%- elif rank <= 8 -%}八强
+{%- elif rank <= 16 -%}十六强
+{%- elif rank <= 32 -%}三十二强
+{%- else -%}第{{ rank }}名
+{%- endif -%}
+{%- endif -%}
+{%- endmacro %}
+<section class="panel" id="results"{% if page|default('') == 'standings' %} data-section-panel="standings"{% endif %}>
+<div class="panel-head standings-heading"><h2>赛事最终名次</h2>{% if not runtime_admin %}{{ collapse_button('results-toggle','results-body','赛事最终名次',standings=True) }}{% endif %}</div>
+<div id="results-body">
+{% if event.final.placements %}
+{% set labels = event.final.placement_labels | default([], true) %}
+{% set ns = namespace(knockout=event.final.knockout_named | default(false, true), decided=event.final.knockout_named is defined) %}
+{% if not ns.decided %}
+{% for stage in event.stages|reverse %}
+{% if not ns.decided and '附加排位赛' not in stage.rules.stage_type %}
+{% set ns.knockout = '淘汰' in stage.rules.stage_type %}
+{% set ns.decided = true %}
+{% endif %}
+{% endfor %}
+{% endif %}
+<ol class="placements{{ ' is-named' if ns.knockout }}">
+{% for row in event.final.placements %}
+{% set label = labels[loop.index0] if loop.index0 < labels|length else place_title(row.rank, ns.knockout) %}
+{% if label %}<li><span class="place-label">{{ label }}{{ medal_icon(row.rank) }}</span><span class="place-name">{{ event.names.get(row.entry,'') }}</span></li>
+{% else %}<li value="{{ row.rank }}">{{ event.names.get(row.entry,'') }}{{ medal_icon(row.rank) }}</li>{% endif %}
+{% endfor %}
+</ol>
+{% if event.celebration.champions and not runtime_admin %}<button type="button" class="champion-replay" data-champion-open>重看冠军庆祝</button>{% endif %}
+{% elif event.state == 'cancelled' %}
+<p>赛事已取消：{{ event.final.reason }}</p>
+{% else %}
+<p class="muted">全部阶段完成并按配置确认赛事结束后，冻结最终名次。</p>
+{% endif %}
+<div class="end-confirm" id="end-confirm">
+<div class="panel-head">
+<h3>比赛结束确认</h3>
+<span class="badge{{ ' is-done' if event.state == 'finalized' }}">{% if event.state == 'finalized' %}比赛已结束{% elif event.state == 'cancelled' %}赛事已取消{% else %}{{ event.confirmation.confirmed|length }} / {{ event.confirmation.required }} 人已确认{% endif %}</span>
+</div>
+<p class="muted">{% if event.confirmation.role == 'captain' %}各队队长登录自己的账号分别确认{% else %}裁判登录自己的账号分别确认{% endif %}，全部确认后冻结最终名次并结算冠军竞猜。本次需 {{ event.confirmation.required }} 人确认。确认期间比赛结果或名单发生变化时，已确认记录会失效，需要重新确认。</p>
+<div class="end-confirm-grid">
+{% for person in event.confirmation.people %}
+<div class="end-person{{ ' is-confirmed' if person.confirmed }}"><strong>{{ person.name }}</strong><span>{% if person.confirmed %}已确认{% elif event.state == 'finalized' %}无需确认{% else %}等待确认{% endif %}</span></div>
+{% else %}
+<p class="muted">未找到可确认的{{ '队长' if event.confirmation.role == 'captain' else '裁判' }}账号，请先在账号管理中核对身份。</p>
+{% endfor %}
+</div>
+{% if event.state == 'finalized' %}
+<p class="end-note is-ok">最终名次已冻结，冠军竞猜已结算。</p>
+{% elif event.state == 'cancelled' %}
+<p class="end-note">赛事已取消，不再需要结束确认。</p>
+{% elif runtime_admin %}
+<p class="muted">结束确认须由{{ '队长' if event.confirmation.role == 'captain' else '裁判' }}本人登录确认，组织者不能代为确认。</p>
+{% elif event.can_confirm %}
+{% if event.actor.id in event.confirmation.confirmed %}
+<button type="button" class="primary" disabled>本版本已确认</button>
+<p class="end-note">等待其余{{ '队长' if event.confirmation.role == 'captain' else '裁判' }}确认。若比赛结果有更正，确认状态会自动失效并需要重新确认。</p>
+{% else %}
+{% call command('confirm_end', event.id) %}<button class="primary">比赛结束确认</button>{% endcall %}
+{% endif %}
+{% elif event.actor.id in event.confirmation.eligible and not runtime_admin %}
+<button type="button" class="primary" disabled>比赛结束确认</button>
+<p class="end-note">仍有未完成阶段或应打比赛，全部完成并能产生最终名次后，按钮才可点击。</p>
+{% elif event.confirmation.role == 'captain' and 'captain' not in event.actor.roles %}
+<p class="muted">由各队队长登录自己的账号分别确认。</p>
+{% elif event.confirmation.role == 'referee' and 'referee' not in event.actor.roles %}
+<p class="muted">由裁判登录自己的账号分别确认。</p>
+{% else %}
+<p class="muted">所有阶段、应打比赛、名次与同分问题完成后，才能确认赛事结束。</p>
+{% endif %}
+</div>
+</div></section>

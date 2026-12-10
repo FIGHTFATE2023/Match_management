@@ -1,0 +1,3 @@
+{% macro game_type(kind, colors) -%}
+<span class="game-event" data-game-kind="{{ kind }}" style="--game-color:{{ colors[kind] }}">{{ kind }}</span>
+{%- endmacro %}

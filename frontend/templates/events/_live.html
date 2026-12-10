@@ -1,0 +1,66 @@
+{% set ctx = live_context or {'feeds':[], 'selected':none, 'matchup':none, 'title':'本赛事尚未配置直播源'} %}
+{% set selected = ctx.selected %}
+{% set matchup = ctx.matchup %}
+<section class="panel live-panel" id="live-panel"
+         data-live-page data-selected-court="{{ selected.court if selected else '' }}"
+         data-requested-court="{{ ctx.requested_court }}"
+         data-room="{{ selected.room if selected else '' }}"
+         data-info-url="{{ url_for('events.live_info',event_id=event.id) }}">
+  <div class="panel-head"><h2 id="live-title">{{ ctx.title }}</h2><span class="badge" id="live-badge" hidden></span></div>
+  {% if selected %}
+  <div class="live-stage" id="live-stage">
+    <iframe id="live-frame"
+            src="https://www.bilibili.com/blackboard/live/live-activity-player.html?cid={{ selected.room }}&danmaku=1&logo=0&entrance=0"
+            frameborder="no" framespacing="0" scrolling="no"
+            allow="autoplay; encrypted-media; fullscreen" allowfullscreen="true"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+  {% else %}
+  <div class="live-stage" id="live-stage">
+    <div class="live-placeholder">
+      <p class="live-icon" aria-hidden="true"></p>
+      <p id="live-message">{% if ctx.requested_court %}{{ ctx.requested_court }}尚未配置直播画面，请联系组织者。{% else %}本赛事尚未配置直播源，请联系组织者。{% endif %}</p>
+    </div>
+  </div>
+  {% endif %}
+  <div class="live-scoreboard" id="live-scoreboard"{% if not matchup %} hidden{% endif %}>
+    <div class="live-score-side">
+      <span class="live-series-wins" data-live-series="a" hidden></span>
+      <div class="live-score-identity">
+      <strong data-live-name="a">{{ matchup.label_a if matchup else '' }}</strong>
+      <span class="live-members" data-live-members="a"{% if not (matchup and matchup.members_a) %} hidden{% endif %}>{{ matchup.members_a|join(' / ') if matchup else '' }}</span>
+      </div>
+    </div>
+    <div class="live-score-center"><strong data-live-score-line>{{ matchup.score_line if matchup else '' }}</strong></div>
+    <div class="live-score-side is-right">
+      <div class="live-score-identity">
+      <strong data-live-name="b">{{ matchup.label_b if matchup else '' }}</strong>
+      <span class="live-members" data-live-members="b"{% if not (matchup and matchup.members_b) %} hidden{% endif %}>{{ matchup.members_b|join(' / ') if matchup else '' }}</span>
+      </div>
+      <span class="live-series-wins" data-live-series="b" hidden></span>
+    </div>
+  </div>
+  {% if selected %}
+  <p class="muted"><a id="live-fallback" href="https://live.bilibili.com/{{ selected.room }}" target="_blank" rel="noopener">在 B站官网打开此直播间 ↗</a>
+    · <span id="live-status-text">正在连接直播画面…</span></p>
+  {% endif %}
+  <script type="application/json" id="live-initial-context">{{ ctx|tojson }}</script>
+  {% include 'events/_live_series.html' %}
+  {% set breaks = namespace(items=[]) %}
+  {% for stage in event.stages %}{% for match in stage.matches %}{% for project in match.projects %}
+  {% for current_set in project.sets if current_set.state == 'running' %}
+  {% set breaks.items = breaks.items + [{'project_id':project.id,'break_started_at':current_set.break_started_at or none}] %}
+  {% endfor %}{% endfor %}{% endfor %}{% endfor %}
+  <script type="application/json" id="live-break-data">{{ breaks.items|tojson }}</script>
+  {# 兼容尚未重启的服务：从公开赛程投影输出正式结果，供结束时按需读取。 #}
+  {% set completed = namespace(items=[]) %}
+  {% for stage in event.stages %}{% for match in stage.schedule_matches %}{% for project in match.projects %}
+  {% set winner = project.score_display.winner %}
+  {% set adjudicated = match.state == 'finished' and match.result_kind in ['forfeit','withdrawn'] and project.state == 'void' and match.winner and match.winner in [match.entry_a,match.entry_b] %}
+  {% if adjudicated %}{% set winner = 'a' if match.winner == match.entry_a else 'b' %}{% endif %}
+  {% if (project.state == 'finished' or adjudicated) and winner in ['a','b'] %}
+  {% set completed.items = completed.items + [{'project_id':project.id, 'match_id':match.id, 'winner':winner, 'winner_name':project.get('label_' ~ winner) or match.get('label_' ~ winner), 'members':project.get('display_lineup_' ~ winner,[]) if event.is_team_event else [], 'kind':project.kind, 'court':project.court, 'adjudicated':true if adjudicated else false, 'result_kind':match.result_kind if adjudicated else 'played'}] %}
+  {% endif %}
+  {% endfor %}{% endfor %}{% endfor %}
+  <script type="application/json" id="live-completed-results">{{ completed.items|tojson }}</script>
+</section>

@@ -1,0 +1,23 @@
+{% from 'events/_collapse_button.html' import collapse_button %}
+{% from 'events/_game_type.html' import game_type %}
+{% set guess_units = match.projects|map(attribute='guess_units')|sum(start=[]) %}
+<section class="panel match-panel" data-schedule-match data-state="{{ match.state }}" data-match-id="{{ match.id }}" data-group-key="{{ match.group_id }}" data-teams="{{ match.entry_a or '' }} {{ match.entry_b or '' }}">
+<div class="panel-head"><h3>{{ match.label_a }} <span class="muted">VS</span> {{ match.label_b }}</h3><span class="badge">{{ runtime_labels.get(match.state,match.state) }}</span>{% if match.details_public and guess_units|length > 1 %}<div class="group-header-actions">{{ collapse_button('match-toggle-' ~ match.id,'match-body-' ~ match.id,'本场竞猜',match=True) }}</div>{% endif %}</div>
+<p class="muted">{{ match.bracket_label }} · 第{{ match.round_no }}轮 · 第{{ match.slot_no }}场</p>
+{% if match.details_public %}<div id="match-body-{{ match.id }}" data-match-body><div class="schedule-game-grid">
+{% for project in match.projects %}{% for unit in project.guess_units %}
+<article style="--game-color:{{ event.schedule_colors[project.kind] }}" class="game-card guess-card" data-guess-card data-kind="{{ unit.kind|default('set') }}" data-project-id="{{ project.id }}" data-number="{{ unit.number }}" data-locked="{{ 'true' if unit.locked else 'false' }}" data-schedule-game data-state="{{ project.state }}" data-teams="{{ match.entry_a or '' }} {{ match.entry_b or '' }}" data-events="{{ [project.kind]|tojson|forceescape }}" data-search="{{ match.label_a }} {{ match.label_b }} {{ project.kind }} {{ project.get('display_lineup_a', project.lineup_a)|join(' ') }} {{ project.get('display_lineup_b', project.lineup_b)|join(' ') }}">
+<div class="panel-head game-card-head"><span class="game-index">{{ unit.label }}{{ ' · 加赛预留' if project.weight == 0 }}</span>{{ game_type(project.kind,event.schedule_colors) }}<span class="badge">{{ '竞猜已锁定' if unit.locked else '可竞猜' }}</span></div>
+<p class="muted guess-rule">{{ unit.rule }}</p>
+<div class="guess-sides">{% for side in ['a','b'] %}{% set entry_id = match['entry_' ~ side] %}
+<div class="guess-side">
+<button type="button" class="guess-choice" id="guess-{{ project.id }}-{{ unit.number }}-{{ entry_id }}" data-guess-choice data-pick="{{ entry_id }}" aria-pressed="{{ 'true' if unit.pick == entry_id else 'false' }}"{% if unit.locked %} disabled{% endif %}>
+{% if event.is_team_event %}<small>{{ match['label_' ~ side] }}</small>{% endif %}<strong>{% if not event.is_team_event %}{{ match['label_' ~ side] }}{% else %}{{ (project.get('display_lineup_' ~ side, project['lineup_' ~ side])|join(' / ') or '待安排') if project.lineups_public else '阵容待公开' }}{% endif %}</strong><span class="guess-selected">已选</span></button>
+<button type="button" class="guess-cancel" data-guess-cancel data-pick="{{ entry_id }}" aria-label="取消{{ unit.label }}竞猜"{% if unit.pick != entry_id or unit.locked %} hidden{% endif %}>取消</button>
+</div>{% endfor %}</div>
+{% if unit.score and unit.score.state != 'finished' %}<div class="schedule-score"><span>{{ runtime_labels.get(unit.score.state,unit.score.state) }}</span><strong>{{ unit.score.score_a }} : {{ unit.score.score_b }}</strong></div>{% endif %}
+{% if unit.summary %}<div class="schedule-score"><span>小局比分 · BO{{ unit.summary.best_of }}</span><strong>{{ unit.summary.wins_a }} : {{ unit.summary.wins_b }}</strong></div>{% endif %}
+<p class="guess-message muted" role="status" aria-live="polite">{% if unit.status == 'settled' %}已结算 · 获得 {{ '%.2f'|format(unit.gain) }} 分{% elif unit.status == 'void' %}{{ '本场' if unit.kind == 'project' else '本局' }}不计竞猜积分{% elif unit.locked %}{{ '整场竞猜已锁定，等待最终赛果。' if unit.kind == 'project' and project.state == 'running' else '本场已锁定，无法选择或取消。' if unit.kind == 'project' else '本局已锁定，无法选择或取消。' }}{% else %}点击一方选择竞猜，选中后可点击取消。{% endif %}</p>
+</article>{% endfor %}{% endfor %}</div></div>
+{% else %}<div class="schedule-pending" data-schedule-pending data-state="{{ match.state }}" data-teams="{{ match.entry_a or '' }} {{ match.entry_b or '' }}" data-events="{{ match.kinds|tojson|forceescape }}" data-search="{{ match.label_a }} {{ match.label_b }} {{ match.kinds|join(' ') }}">{{ '安排发布、对阵公开后开放竞猜。' if event.is_team_event else '对阵确定后开放竞猜。' }}</div>{% endif %}
+</section>

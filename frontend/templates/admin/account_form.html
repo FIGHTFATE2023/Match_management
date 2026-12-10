@@ -1,100 +1,115 @@
-{% extends "admin/base.html" %}
-{% block title %}{{ '编辑账号' if mode == 'edit' else '新增账号' }}{% endblock %}
-{% block crumb %}{{ '编辑账号' if mode == 'edit' else '新增账号' }}{% endblock %}
-
+{% extends 'admin/base.html' %}
+{% set spectator_mode = return_to == 'spectators' or 'spectator' in data.roles %}
+{% block title %}{{ '替换账号' if mode == 'replace' else ('添加观众' if spectator_mode else '添加账号') }}{% endblock %}
+{% block crumb %}{{ '替换账号' if mode == 'replace' else ('添加观众' if spectator_mode else '添加账号') }}{% endblock %}
 {% block content %}
-  <section class="admin-page-head">
-    <div>
-      <h1>{{ '编辑账号' if mode == 'edit' else '新增账号' }}</h1>
-      <p>带 <em>*</em> 为必填项；此处直接维护前台真实名单，改名后请用新姓名登录。</p>
+<section class="admin-page-head"><div>
+  <h1>{{ '替换账号' if mode == 'replace' else ('添加观众' if spectator_mode else '添加账号') }}</h1>
+  <p>{{ '换人时保留原账号编号与历史记录，仅更新姓名、验证码、身份或所属队伍。' if mode == 'replace' else '团体赛队员加入已有队伍；个人循环赛选手可指定分组，并自动补齐该组对局。' }}</p>
+</div></section>
+<section class="panel form-panel">
+{% if error %}<div class="flash flash-error" role="alert"><span class="flash-icon" aria-hidden="true">!</span><span>{{ error }}</span></div>{% endif %}
+<form method="post" action="{{ url_for('events.admin_account_replace', person_id=data.id) if mode == 'replace' else url_for('events.admin_account_new') }}" class="edit-form" data-account-form>
+  <input type="hidden" name="csrf" value="{{ admin_csrf }}">
+  <input type="hidden" name="return_to" value="{{ return_to }}">
+  {% if mode == 'replace' %}<input type="hidden" name="event_id" value="{{ data.event_id }}">{% endif %}
+
+  <label class="field"><span>所属赛事</span>
+    {% if mode == 'replace' %}
+      <input class="readonly-input" value="{{ data.event_name or '' }}" readonly>
+    {% else %}
+      <select name="event_id" data-account-event required>
+        <option value="">请选择赛事</option>
+        {% for event in events %}<option value="{{ event.id }}"{% if data.event_id == event.id %} selected{% endif %}>{{ event.name }}</option>{% endfor %}
+      </select>
+    {% endif %}
+  </label>
+
+  <div class="field-row">
+    <label class="field"><span>登录姓名</span><input name="name" value="{{ data.name }}" maxlength="120" required autofocus placeholder="与选手登录时填写的姓名一致"></label>
+    <label class="field"><span>登录验证码</span><input name="pin" inputmode="numeric" autocomplete="off" maxlength="4" value="{{ data.pin if mode != 'replace' else '' }}" placeholder="{{ '留空表示保持原验证码' if mode == 'replace' else '默认 1234' }}"><small class="field-hint">4 位数字；{{ '留空不改动现有验证码。' if mode == 'replace' else '新增账号默认 1234。' }}</small></label>
+  </div>
+  {% if mode == 'new' %}<label class="field" data-account-gender><span>选手性别</span><select name="gender"><option value="">未填写</option>{% for gender in ['男','女'] %}<option value="{{ gender }}"{% if data.gender == gender %} selected{% endif %}>{{ gender }}</option>{% endfor %}</select><small class="field-hint">男子、女子项目会校验性别；无限制项目可不填写。</small></label>{% endif %}
+
+  <fieldset class="field role-fieldset"><legend>账号身份（可多选）</legend>
+    <div class="role-checks">
+    {% for role in role_choices %}<label class="check"><input type="checkbox" name="roles" value="{{ role }}"{% if role in data.roles %} checked{% endif %}><span>{{ runtime_labels.get(role, role) }}</span></label>{% endfor %}
     </div>
-    <a class="btn ghost" href="{{ url_for('admin.accounts') }}">← 返回列表</a>
-  </section>
+    <small class="field-hint">队长自动拥有队员身份；观众为独立身份，不能与参赛身份同时选择。</small>
+  </fieldset>
 
-  <section class="panel form-panel">
-    <form method="post" class="edit-form"
-          {% if mode == 'edit' %}data-confirm="确认保存对「{{ data.username }}」的修改？"{% endif %}>
-      <input type="hidden" name="csrf" value="{{ admin_csrf }}">
-      {% if mode == 'edit' %}<input type="hidden" name="id" value="{{ item.key }}">{% endif %}
+  <label class="field" data-account-team-field><span>所属队伍（队员/队长必填；裁判与观众可留空）</span>
+    <select name="entry_id" data-account-entry>
+      <option value="">无所属队伍</option>
+      {% for entry in entries %}<option value="{{ entry.id }}"{% if data.entry_id == entry.id %} selected{% endif %}>{{ entry.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if mode == 'new' %}
+  <label class="field" data-account-group-field hidden><span>加入分组</span><select name="group" data-account-group><option value="">请选择分组</option></select><small class="field-hint">只追加新选手与组内每位选手的对局，补赛轮次排在该组现有轮次之后；原有比分、对阵与名次规则保留。</small></label>
+  <p class="readonly-note" data-account-registration-note hidden></p>
+  {% endif %}
 
-      <div class="field-row">
-        <label class="field">
-          <span>账号类型 <em>*</em></span>
-          <select name="source" id="source-select"{% if mode == 'edit' %} disabled{% endif %}>
-            <option value="player"{% if data.source == 'player' %} selected{% endif %}>队员</option>
-            <option value="teacher"{% if data.source == 'teacher' %} selected{% endif %}>老师</option>
-          </select>
-          {% if mode == 'edit' %}<input type="hidden" name="source" value="{{ data.source }}">{% endif %}
-        </label>
-        <label class="field">
-          <span>姓名 <em>*</em></span>
-          <input type="text" name="username" value="{{ data.username }}" maxlength="20" required placeholder="登录时使用的姓名">
-        </label>
-      </div>
-
-      <div class="field-row">
-        <label class="field" id="role-field">
-          <span>角色</span>
-          <select name="role" id="role-select">
-            <option value="队员"{% if data.role == '队员' %} selected{% endif %}>队员</option>
-            <option value="队长"{% if data.role == '队长' %} selected{% endif %}>队长</option>
-            <option value="老师"{% if data.role == '老师' %} selected{% endif %}>老师</option>
-          </select>
-        </label>
-        <label class="field" id="team-field">
-          <span>参赛组别</span>
-          <select name="team">
-            {% for t in team_choices %}
-              <option value="{{ t }}"{% if data.team == t %} selected{% endif %}>{{ t }} 组</option>
-            {% endfor %}
-          </select>
-        </label>
-      </div>
-
-      <div class="field-row">
-        <label class="field" id="gender-field">
-          <span>性别</span>
-          <select name="gender">
-            {% for g in gender_choices %}
-              <option value="{{ g }}"{% if data.gender == g %} selected{% endif %}>{{ g }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label class="field">
-          <span>排序值</span>
-          <input type="number" name="sort_order" value="{{ data.sort_order }}" step="1">
-        </label>
-      </div>
-
-      <label class="check-field">
-        <input type="checkbox" name="enabled" value="1"{% if data.enabled %} checked{% endif %}>
-        <span>启用该账号（取消勾选即禁用，对方立即无法登录）</span>
-      </label>
-
-      <div class="form-actions">
-        <button class="btn primary" type="submit">{{ '确认保存' if mode == 'edit' else '确认新增' }}</button>
-        <a class="btn ghost" href="{{ url_for('admin.accounts') }}">取消</a>
-      </div>
-    </form>
-  </section>
+  <p class="readonly-note">{% if mode == 'replace' %}账号变更会同步更新队伍名单与管理者看到的参赛名单；未完成对局由新选手接替，已完成记录与榜单显示新姓名（原姓名）。{% else %}新增选手的积分按本人实际比赛累计；团体赛新队员由队长安排出场。{% endif %}已结束或取消的赛事不可变更账号。</p>
+  <div class="form-actions"><button class="btn primary" type="submit">{{ '确认替换' if mode == 'replace' else '添加账号' }}</button><a class="btn ghost" href="{{ url_for('events.admin_spectators' if return_to == 'spectators' else 'events.admin_accounts') }}">取消</a></div>
+</form></section>
 {% endblock %}
-
 {% block scripts %}
 <script>
 (function () {
-  var source = document.getElementById('source-select');
-  if (!source) return;
-  function sync() {
-    var isTeacher = source.value === 'teacher';
-    var role = document.getElementById('role-select');
-    var team = document.getElementById('team-field');
-    var gender = document.getElementById('gender-field');
-    if (isTeacher && role) role.value = '老师';
-    if (team) team.hidden = isTeacher;
-    if (gender) gender.hidden = isTeacher;
+  var eventSelect = document.querySelector('[data-account-event]');
+  var entrySelect = document.querySelector('[data-account-entry]');
+  var grouped = {{ entries_by_event|tojson }};
+  var policies = {{ registration_by_event|tojson }};
+  var groupSelect = document.querySelector('[data-account-group]');
+  var groupField = document.querySelector('[data-account-group-field]');
+  var teamField = document.querySelector('[data-account-team-field]');
+  var genderField = document.querySelector('[data-account-gender]');
+  var note = document.querySelector('[data-account-registration-note]');
+  var captain = document.querySelector('input[name="roles"][value="captain"]');
+  var submit = document.querySelector('[data-account-form] button[type="submit"]');
+  var selectedGroup = {{ data.get('group','')|tojson }};
+  if (!eventSelect || !entrySelect) return;
+  function updateRoles() {
+    var policy = policies[eventSelect.value] || {};
+    var playing = !!document.querySelector('input[name="roles"][value="player"]:checked, input[name="roles"][value="captain"]:checked');
+    if (captain) { captain.closest('label').hidden = !!policy.solo; captain.disabled = !!policy.solo; }
+    teamField.hidden = !!policy.solo;
+    entrySelect.disabled = !!policy.solo;
+    genderField.hidden = !playing;
+    groupField.hidden = !(policy.solo && playing && policy.groups && policy.groups.length);
+    groupSelect.disabled = groupField.hidden;
+    groupSelect.required = !groupField.hidden;
+    note.hidden = !(policy.solo && playing);
+    note.textContent = policy.message || (policy.roster_only ? '赛程尚未编排：新选手先加入参赛名单，编排时统一分组。' : '选择分组后，新对局会立即加入赛程；已有比赛记录保留。');
+    submit.disabled = !!(policy.solo && playing && policy.message);
+    submit.textContent = policy.solo && playing && !policy.roster_only ? '添加选手并生成对局' : '添加账号';
   }
-  source.addEventListener('change', sync);
-  sync();
+  function updateEvent() {
+    var list = grouped[eventSelect.value] || [];
+    var selected = entrySelect.value;
+    entrySelect.innerHTML = '<option value="">无所属队伍</option>';
+    list.forEach(function (entry) {
+      var option = document.createElement('option');
+      option.value = entry.id;
+      option.textContent = entry.name;
+      if (entry.id === selected) option.selected = true;
+      entrySelect.appendChild(option);
+    });
+    var policy = policies[eventSelect.value] || {};
+    if (policy.solo && captain) captain.checked = false;
+    groupSelect.innerHTML = '<option value="">请选择分组</option>';
+    (policy.groups || []).forEach(function (group) {
+      var option = document.createElement('option');
+      option.value = group.value;
+      option.textContent = group.label;
+      option.selected = group.value === selectedGroup;
+      groupSelect.appendChild(option);
+    });
+    updateRoles();
+  }
+  eventSelect.addEventListener('change', updateEvent);
+  document.querySelectorAll('input[name="roles"]').forEach(function (input) { input.addEventListener('change', updateRoles); });
+  updateEvent();
 })();
 </script>
 {% endblock %}

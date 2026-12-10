@@ -1,0 +1,16 @@
+{% if runtime_admin and not event.roster_ready %}
+<section class="panel">
+<h2>补齐实际名单</h2>
+<p>配置已声明{{ event.config.participant_count }}个参赛单位，补录数量和性质必须一致。已保存的正式配置保持原样。</p>
+<form method="post" action="{{ url_for('events.roster',event_id=event.id) }}" enctype="multipart/form-data" class="stack">
+<input type="hidden" name="csrf" value="{{ event_csrf }}">
+<input type="hidden" name="request_id" value="{{ new_request_id() }}">
+<label>参赛名单<input type="file" name="roster" accept=".xlsx,.xlsm,.csv,.json">
+</label>
+<details>
+<summary>或填写participants结构JSON</summary><textarea name="roster_json" rows="7" placeholder='{"mode":"solo","units":[{"name":"甲","gender":"男"},{"name":"乙","gender":"女"}]}'></textarea>
+</details>
+<button class="primary">核验并保存名单</button>
+</form>
+</section>
+{% endif %}

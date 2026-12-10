@@ -1,0 +1,16 @@
+{% from 'events/_collapse_button.html' import collapse_button %}
+<section class="panel event-guide" id="event-guide" aria-labelledby="event-guide-title">
+<div class="panel-head"><h2 id="event-guide-title">比赛说明</h2><div class="group-header-actions"><span class="badge">{{ event.stages|length }} 个阶段</span>{{ collapse_button('event-guide-toggle','event-guide-body','比赛说明',guide=True,expanded=False) }}</div></div>
+<div id="event-guide-body" hidden>
+<p class="guide-overview">{{ event.guide.overview }}</p>
+<ol class="guide-stages">{% for item in event.guide.stages %}
+<li class="guide-stage">
+<div class="panel-head"><h3>阶段 {{ item.number }} · {{ item.title }}</h3><span class="badge">{{ runtime_labels.get(item.state,item.state) }}</span></div>
+<p>{{ item.arrangements }}</p><p class="muted">{{ item.scoring }}</p>
+<details class="guide-details" id="guide-details-{{ item.id }}"><summary id="guide-summary-{{ item.id }}">查看项目顺序与规则细则</summary>
+<div class="guide-details-body"><h4>项目顺序</h4><ol class="guide-projects">{% for game in item.games %}<li>{{ game }}</li>{% endfor %}</ol>
+<dl>{% for label,text in item.details %}<div><dt>{{ label }}</dt><dd>{{ text }}</dd></div>{% endfor %}</dl></div></details>
+</li>{% endfor %}</ol>
+<div class="guide-notes">{% for note in event.guide.notes %}<p>{{ note }}</p>{% endfor %}</div>
+</div>
+</section>

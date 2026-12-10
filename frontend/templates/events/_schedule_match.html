@@ -1,0 +1,22 @@
+{% from 'events/_collapse_button.html' import collapse_button %}
+{% from 'events/_game_type.html' import game_type %}
+<section class="panel match-panel" id="schedule-match-{{ match.id }}" data-schedule-match data-state="{{ match.state }}" data-match-id="{{ match.id }}" data-group-key="{{ match.group_id }}" data-teams="{{ match.entry_a or '' }} {{ match.entry_b or '' }}">
+<div class="panel-head"><h3>{{ match.label_a }} <span class="muted">VS</span> {{ match.label_b }}</h3><span class="badge">{{ runtime_labels.get(match.state,match.state) }}</span>{% if match.details_public and (match.projects|length > 1 or match.state == 'finished') %}<div class="group-header-actions">{{ collapse_button('match-toggle-' ~ match.id,'match-body-' ~ match.id,'本场对局',match=True,expanded=match.state != 'finished') }}</div>{% endif %}</div>
+<p class="muted">{{ match.bracket_label }} · 第{{ match.round_no }}轮 · 第{{ match.slot_no }}场</p>
+{% if match.details_public %}
+{% if match.winner %}<p class="winner">胜方：{{ event.names.get(match.winner,'') }}{% if match.result_reason %}（裁定原因：{{ match.result_reason }}）{% endif %}</p>{% endif %}
+{% if match.state == 'finished' %}<ul class="match-score-summary" data-match-summary>
+{% for project in match.projects %}{% set display = project.score_display %}<li data-schedule-summary data-state="{{ project.state }}" data-teams="{{ match.entry_a or '' }} {{ match.entry_b or '' }}" data-events="{{ [project.kind]|tojson|forceescape }}" data-search="{{ match.label_a }} {{ match.label_b }} {{ project.kind }} {{ project.get('display_lineup_a',project.lineup_a)|join(' ') }} {{ project.get('display_lineup_b',project.lineup_b)|join(' ') }}"><span>第{{ project.sequence }}项 · {{ project.kind }}</span><strong>{% if not display.chase and display.best_of > 1 %}{{ display.wins_a }} : {{ display.wins_b }}{% elif display.current %}{{ display.current.score_a }} : {{ display.current.score_b }}{% else %}{{ runtime_labels.get(project.state,project.state) }}{% endif %}</strong></li>{% endfor %}
+</ul>{% endif %}
+<div id="match-body-{{ match.id }}" data-match-body{% if match.state == 'finished' %} hidden{% endif %}><div class="schedule-game-grid">{% for project in match.projects %}
+<article id="schedule-project-{{ project.id }}" style="--game-color:{{ event.schedule_colors[project.kind] }}" class="game-card {{ 'is-live' if project.state == 'running' else 'is-done' if project.state == 'finished' }}" data-schedule-game data-state="{{ project.state }}" data-teams="{{ match.entry_a or '' }} {{ match.entry_b or '' }}" data-events="{{ [project.kind]|tojson|forceescape }}" data-search="{{ match.label_a }} {{ match.label_b }} {{ project.kind }} {{ project.get('display_lineup_a', project.lineup_a)|join(' ') }} {{ project.get('display_lineup_b', project.lineup_b)|join(' ') }}">
+<div class="panel-head game-card-head"><span class="game-index">第 {{ project.sequence }} 局{{ ' · 加赛' if project.weight == 0 }}</span>{{ game_type(project.kind,event.schedule_colors) }}{% include 'events/_game_state.html' %}</div>
+{% if project.court %}<div class="live-meta"><span>场地：{{ project.court }}</span>{% if project.referee %}<span>裁判：{{ project.referee }}</span>{% endif %}</div>{% endif %}
+{% set show_predict = true %}{% set guess_units = project.guess_units|default([]) %}
+{% include 'events/_game_score.html' %}
+</article>{% endfor %}</div></div>
+{% else %}
+<div class="schedule-pending" data-schedule-pending data-state="{{ match.state }}" data-teams="{{ match.entry_a or '' }} {{ match.entry_b or '' }}" data-events="{{ match.kinds|tojson|forceescape }}" data-search="{{ match.label_a }} {{ match.label_b }} {{ match.kinds|join(' ') }}">
+{% if not event.is_team_event %}<p class="muted">等待前序比赛确定对阵，选手确定后显示完整详情。</p>{% elif match.entry_a and match.entry_b %}<p>{{ match.label_a }}：{{ '已发布' if match.published_a else '待发布' }} · {{ match.label_b }}：{{ '已发布' if match.published_b else '待发布' }}</p><p class="muted">双方均发布人员安排后，显示项目、上场人员和完整对阵详情。</p>{% else %}<p class="muted">参赛双方待前序比赛确定，人员安排发布后显示完整详情。</p>{% endif %}
+</div>
+{% endif %}</section>

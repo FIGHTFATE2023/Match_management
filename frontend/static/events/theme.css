@@ -1,0 +1,107 @@
+/* 赛事中心主题；页面、表单、赛程和榜单共用语义颜色。 */
+:root[data-theme="light"] {
+  color-scheme:light;
+  --ink:#17283b;
+  --muted:#526479;
+  --accent:#2167c7;
+  --accent-soft:rgba(33,103,199,.09);
+  --line:#cbd5e1;
+  --bg:#f3f6fa;
+  --elev:#ffffff;
+  --elev-2:#edf2f8;
+  --gold:#91620b;
+  --gold-soft:rgba(145,98,11,.09);
+  --green:#187448;
+  --red:#bd3545;
+  --shadow:0 16px 44px rgba(23,40,59,.10);
+}
+.head-actions { flex:none; }
+.login-page { padding-top:84px; }
+.login-head-actions { position:absolute; top:20px; right:24px; align-items:center; }
+.login-head-actions > a { color:var(--muted); text-decoration:none; }@media (hover: hover) and (pointer: fine) {
+
+.login-head-actions > a:hover { color:var(--accent); }
+}
+.head-actions .theme-toggle {
+  position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:space-between;
+  width:76px; height:40px; min-width:76px; padding:4px; gap:4px; flex:none;
+  border:1px solid var(--line); border-radius:999px; background:var(--elev-2); color:var(--muted);
+  cursor:pointer; vertical-align:middle; -webkit-tap-highlight-color:transparent;
+}
+.theme-toggle::before {
+  content:""; position:absolute; z-index:-1; width:30px; height:30px; left:4px; top:4px;
+  border-radius:50%; background:#34465f; box-shadow:0 2px 7px rgba(0,0,0,.22);
+  transform:translateX(36px);
+}
+:root[data-theme="light"] .theme-toggle::before { transform:translateX(0); background:#fff; box-shadow:0 2px 7px rgba(23,40,59,.18); }
+.theme-toggle svg { width:20px; height:20px; margin:0 5px; flex:none; pointer-events:none; }
+.theme-toggle .theme-moon { color:#dbeaff; }
+:root[data-theme="light"] .theme-toggle .theme-sun { color:#a76105; }
+:root[data-theme="light"] .theme-toggle .theme-moon { color:#66778b; }@media (hover: hover) and (pointer: fine) {
+
+.head-actions .theme-toggle:hover { background:var(--elev-2); border-color:var(--accent); }
+}
+.theme-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+:root[data-theme-ready] .theme-toggle::before { transition:transform .28s cubic-bezier(.22,.68,.22,1),background-color .28s; }
+:root[data-theme-ready] body,
+:root[data-theme-ready] .site-head,
+:root[data-theme-ready] .panel,
+:root[data-theme-ready] .hero,
+:root[data-theme-ready] .member,
+:root[data-theme-ready] .game-card { transition:background-color .24s,color .24s,border-color .24s,box-shadow .24s,transform .15s; }
+:root[data-theme="light"] .panel { box-shadow:0 3px 12px rgba(23,40,59,.06); }
+:root[data-theme="light"] .badge,
+:root[data-theme="light"] .game-state.is-live,
+:root[data-theme="light"] .resume-bar,
+:root[data-theme="light"] .state-running .knockout-state,
+:root[data-theme="light"] .guess-choice[aria-pressed="true"] strong { color:var(--accent); }
+:root[data-theme="light"] .badge.is-done,
+:root[data-theme="light"] .notice.ok,
+:root[data-theme="light"] .guess-message.is-ok,
+:root[data-theme="light"] .end-note.is-ok { color:var(--green); }
+:root[data-theme="light"] .notice.error,
+:root[data-theme="light"] .login-error,
+:root[data-theme="light"] .guess-message.is-error,
+:root[data-theme="light"] .danger-button,
+:root[data-theme="light"] .referee-cancel { color:var(--red); }
+:root[data-theme="light"] .score-button.b,
+:root[data-theme="light"] .tone-gold .knockout-place-label,
+:root[data-theme="light"] .knockout-side.is-winner strong,
+:root[data-theme="light"] .knockout-side.is-winner b,
+:root[data-theme="light"] .knockout-advanced,
+:root[data-theme="light"] .tone-bronze .knockout-place-label { color:var(--gold); }
+:root[data-theme="light"] .tone-silver .knockout-place-label { color:var(--muted); }
+:root[data-theme="light"] .game-event { color:color-mix(in srgb,var(--game-color) 35%,#17283b); }
+:root[data-theme="light"] button.primary,
+:root[data-theme="light"] .btn.primary,
+:root[data-theme="light"] .brand-mark,
+:root[data-theme="light"] .guess-selected { color:#fff; }@media (hover: hover) and (pointer: fine) {
+
+:root[data-theme="light"] button:hover,
+:root[data-theme="light"] .button:hover,
+:root[data-theme="light"] .choice:hover,
+:root[data-theme="light"] .guess-choice:hover:not(:disabled),
+:root[data-theme="light"] .schedule-game-grid .game-card:hover { background:#e3ecf8; }
+}@media (hover: hover) and (pointer: fine) {
+
+:root[data-theme="light"] button.primary:hover,
+:root[data-theme="light"] .login-entry .btn:hover { background:#1857af; border-color:#1857af; color:#fff; }
+}@media (hover: hover) and (pointer: fine) {
+
+:root[data-theme="light"] .head-actions .theme-toggle:hover { background:var(--elev-2); }
+}
+:root[data-theme="light"] .rally-table td { background:var(--elev-2); }
+:root[data-theme="light"] .rally-table td.has-point { background:var(--accent-soft); color:var(--ink); }
+@media(max-width:520px) {
+  .site-head { gap:10px; }
+  .head-actions { gap:10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-theme-ready] .theme-toggle::before,
+  :root[data-theme-ready] body,
+  :root[data-theme-ready] .site-head,
+  :root[data-theme-ready] .panel,
+  :root[data-theme-ready] .hero,
+  :root[data-theme-ready] .member,
+  :root[data-theme-ready] .game-card { transition:none; }
+}

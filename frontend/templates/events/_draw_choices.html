@@ -1,0 +1,29 @@
+<div class="draw-planner" data-draw-planner data-entry-count="{{ stage.preparation_entries|length }}">
+<h4>首轮对阵安排</h4>
+<p class="muted">每名参赛方选择一次，相邻两个签位组成一场。共{{ stage.rules.draw_size }}个签位，需安排{{ stage.rules.draw_size - stage.preparation_entries|length }}个轮空。</p>
+<div class="draw-pair-grid">
+{% for pair in range(stage.rules.draw_size // 2) %}
+{% set current = stage.preparation_pairs[pair] if (stage.preparation_pairs|length > pair) else none %}
+<fieldset class="draw-pair">
+<legend>第{{ pair + 1 }}场{% if stage.rules.draw_size > 2 %} · {{ '上半区' if pair < stage.rules.draw_size // 4 else '下半区' }}{% endif %}</legend>
+<div class="draw-sides">
+{% for side in ['甲方','乙方'] %}
+{% set selected = current[['a','b'][loop.index0]] if current else none %}
+<label>{{ side }} · 签位{{ pair * 2 + loop.index }}
+<select name="slot_entry" required data-draw-slot>
+<option value="">请选择参赛方</option>
+{% for entry in stage.preparation_entries %}
+<option value="{{ entry.id }}"{% if selected == entry.id %} selected{% endif %}>{{ entry.name }}{{ ' · ' + entry.source if entry.source else '' }}</option>
+{% endfor %}
+{% if stage.rules.draw_size > stage.preparation_entries|length %}<option value="__bye__"{% if current and not selected %} selected{% endif %}>轮空</option>{% endif %}
+</select>
+</label>
+{% if loop.first %}<span class="draw-vs" aria-hidden="true">VS</span>{% endif %}
+{% endfor %}
+</div>
+<p class="draw-preview" data-draw-preview aria-live="polite">待选择双方</p>
+</fieldset>
+{% endfor %}
+</div>
+<p class="muted" data-draw-status role="status">请选择全部签位后保存编排。</p>
+</div>

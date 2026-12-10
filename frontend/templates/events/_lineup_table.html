@@ -1,0 +1,15 @@
+<div class="table-scroll lineup-table-wrap">
+{% from 'events/_game_type.html' import game_type %}
+<table class="lineup-table{% if bulk_editor|default(false) %} bulk-lineup-table{% endif %}">
+<thead><tr><th>顺序</th><th>项目</th><th>出场人员</th>{% if not bulk_editor|default(false) %}<th>状态</th>{% endif %}</tr></thead>
+<tbody>{% for project in match.projects %}
+<tr><td>第{{ project.sequence }}项</td><td>{{ game_type(project.kind,event.schedule_colors) }}{% if project.weight == 0 %}<span class="muted">（加赛预留）</span>{% endif %}</td>
+<td>{% if side.editable and project.state in ['pending','reserved'] %}
+<div class="lineup-players">{% for position in range(project.lineup_size) %}
+<select name="lineup_{{ project.sequence }}" data-project-sequence="{{ project.sequence }}" aria-label="第{{ project.sequence }}项第{{ position + 1 }}位队员" required>
+<option value="">选择队员</option>{% for member in side.entry.members %}
+<option value="{{ member.name }}"{% if member.name == (project['lineup_'+side.side][position] if project['lineup_'+side.side]|length > position else '') %} selected{% endif %}>{{ member.name }}（{{ member.gender or '性别未填' }}）</option>
+{% endfor %}</select>{% endfor %}</div>
+{% else %}{{ (project.get('display_lineup_'+side.side, project['lineup_'+side.side])|join('、') or '未安排') if project['lineup_'+side.side+'_visible'] else '阵容待公开' }}{% endif %}</td>
+{% if not bulk_editor|default(false) %}<td class="muted">{{ runtime_labels.get(project.state,project.state) }}</td>{% endif %}</tr>
+{% endfor %}</tbody></table></div>

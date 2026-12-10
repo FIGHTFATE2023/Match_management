@@ -1,0 +1,209 @@
+{
+  "format": "赛事配置文件",
+  "version": 4,
+  "exported_at": "2026-12-04T15:11:29+08:00",
+  "event": {
+    "name": "2026AIA羽毛球赛",
+    "participant_count": 32,
+    "execution_rules_version": 1,
+    "tournament_mode": "单人赛（个人独立参赛）",
+    "referee_source": "单独设置裁判",
+    "guess_enabled": "开设比赛竞猜",
+    "match_end_decider": "由裁判判定",
+    "end_confirm_count": "全体",
+    "walkover": "裁判页按钮判定（赛前弃权/迟到判负，系统不计时）",
+    "retirement": "保留已完赛成绩（未打判负）",
+    "forfeit_stats": "仅记胜负，不计净胜局与净胜分",
+    "retirement_scope": "仅当前阶段",
+    "guess_exception_policy": "按裁定胜方结算（无裁定胜方则作废）",
+    "referees": [
+      "ai",
+      "bi",
+      "ci"
+    ],
+    "stages": [
+      {
+        "stage_type": "单循环赛 Round Robin",
+        "grouping_method": "指定组数",
+        "group_count": 7,
+        "advancement_count": 2,
+        "ranking_method": "国际级联（总积分→相互战绩→净胜局→净胜分→抽签）",
+        "guess_rule": "按本局胜负判定",
+        "scoring_scheme": "独立计分制（每局独立胜负）",
+        "best_of_sets": "三局两胜 BO3",
+        "points_per_set": "15分制",
+        "deuce_and_cap": "净胜2分，最高N分封顶",
+        "deuce_and_cap_n": 30,
+        "switch_offset": 8,
+        "group_assignment": "随机均匀分组",
+        "points_win": 3,
+        "points_loss": 1,
+        "points_forfeit": 0,
+        "switch_scope": "每小局",
+        "guess_unit": "小局",
+        "ranking_tie_fallback": "抽签",
+        "games": [
+          {
+            "type": "无限制单打"
+          }
+        ]
+      },
+      {
+        "stage_type": "单败淘汰赛 Single Elimination",
+        "draw_size": 16,
+        "third_place_match": "增设三、四名决赛",
+        "avoidance_rules.knockout": "同小组出线选手首轮回避（如A1对B2）",
+        "guess_rule": "按本局胜负判定",
+        "scoring_scheme": "独立计分制（每局独立胜负）",
+        "best_of_sets": "三局两胜 BO3",
+        "points_per_set": "15分制",
+        "deuce_and_cap": "净胜2分，最高N分封顶",
+        "deuce_and_cap_n": 30,
+        "switch_offset": 8,
+        "draw_method": "随机抽签",
+        "switch_scope": "每小局",
+        "guess_unit": "小局",
+        "games": [
+          {
+            "type": "无限制单打"
+          }
+        ]
+      }
+    ],
+    "participants": {
+      "source": "参赛名单模板_单人赛 - 副本.xlsx",
+      "mode": "solo",
+      "count": 32,
+      "units": [
+        {
+          "name": "陈默",
+          "gender": "男"
+        },
+        {
+          "name": "林知夏",
+          "gender": "女"
+        },
+        {
+          "name": "周牧野",
+          "gender": "男"
+        },
+        {
+          "name": "苏清晏",
+          "gender": "女"
+        },
+        {
+          "name": "陆沉舟",
+          "gender": "男"
+        },
+        {
+          "name": "沈南乔",
+          "gender": "女"
+        },
+        {
+          "name": "顾景行",
+          "gender": "男"
+        },
+        {
+          "name": "许嘉木",
+          "gender": "女"
+        },
+        {
+          "name": "宋辞",
+          "gender": "男"
+        },
+        {
+          "name": "程星河",
+          "gender": "女"
+        },
+        {
+          "name": "叶听晚",
+          "gender": "男"
+        },
+        {
+          "name": "江逾白",
+          "gender": "女"
+        },
+        {
+          "name": "温书意",
+          "gender": "男"
+        },
+        {
+          "name": "谢临风",
+          "gender": "女"
+        },
+        {
+          "name": "傅斯年",
+          "gender": "男"
+        },
+        {
+          "name": "孟昭",
+          "gender": "女"
+        },
+        {
+          "name": "秦朗",
+          "gender": "男"
+        },
+        {
+          "name": "白露",
+          "gender": "女"
+        },
+        {
+          "name": "贺知洲",
+          "gender": "男"
+        },
+        {
+          "name": "裴砚",
+          "gender": "女"
+        },
+        {
+          "name": "唐既明",
+          "gender": "男"
+        },
+        {
+          "name": "宁远",
+          "gender": "女"
+        },
+        {
+          "name": "楚云深",
+          "gender": "女"
+        },
+        {
+          "name": "柳如晦",
+          "gender": "男"
+        },
+        {
+          "name": "杜若",
+          "gender": "女"
+        },
+        {
+          "name": "萧彻",
+          "gender": "男"
+        },
+        {
+          "name": "魏无忌",
+          "gender": "女"
+        },
+        {
+          "name": "陶然",
+          "gender": "女"
+        },
+        {
+          "name": "严律己",
+          "gender": "男"
+        },
+        {
+          "name": "齐修远",
+          "gender": "女"
+        },
+        {
+          "name": "范成蹊",
+          "gender": "男"
+        },
+        {
+          "name": "洛川",
+          "gender": "女"
+        }
+      ]
+    }
+  }
+}

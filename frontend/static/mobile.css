@@ -1,0 +1,23 @@
+/* 表单、点击区域和全面屏适配，前台与后台共用。 */
+html { -webkit-text-size-adjust:100%; }
+button,a,[role=button],summary { touch-action:manipulation; }
+button,[role=button] { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+:where(button,a,input,select,textarea,summary):focus-visible { outline:2px solid var(--accent,#4f9dff); outline-offset:3px; }
+.admin-body,.admin-shell { min-height:100dvh; }
+.admin-side { height:100dvh; }
+.site-head { padding-top:calc(18px + env(safe-area-inset-top,0px)); padding-left:max(20px,calc((100vw - 1180px) / 2),env(safe-area-inset-left,0px)); padding-right:max(20px,calc((100vw - 1180px) / 2),env(safe-area-inset-right,0px)); }
+.referee-modal-overlay { padding-bottom:max(20px,env(safe-area-inset-bottom,0px)); }
+.project-footer { padding-bottom:max(16px,env(safe-area-inset-bottom,0px)); }
+@media(pointer:coarse) {
+  button,.button,.btn,.icon-toggle { min-height:44px; }
+  .icon-toggle { min-width:44px; width:44px; height:44px; }
+  .champion-close { width:44px; height:44px; }
+  button,a { -webkit-tap-highlight-color:transparent; }
+}
+@media(max-width:900px) {
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,.input-field { font-size:16px !important; }
+  .admin-side { height:auto; padding-top:calc(12px + env(safe-area-inset-top,0px)); }
+  .admin-content { padding-bottom:calc(40px + env(safe-area-inset-bottom,0px)); }
+  .login-page { padding-top:calc(84px + env(safe-area-inset-top,0px)); }
+  .login-head-actions { top:calc(20px + env(safe-area-inset-top,0px)); }
+}

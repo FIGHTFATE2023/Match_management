@@ -1,0 +1,207 @@
+{% from 'events/_collapse_button.html' import collapse_button %}
+{% from 'events/_game_type.html' import game_type %}
+{% if runtime_admin or stage.state not in ['pending','prepared'] %}
+<section class="stage" id="stage-{{ stage.id }}" data-stage-panel="{{ stage.id }}" data-stage-state="{{ stage.state }}"><header class="sticky-stage">
+<h2>阶段{{ stage.ordinal + 1 }} · {{ stage.rules.stage_type.split(' ')[0] }}</h2><div class="group-header-actions"><span class="badge">{{ runtime_labels.get(stage.state,stage.state) }}</span>{% if runtime_admin or page|default('home') == 'standings' %}{{ collapse_button('stage-toggle-' ~ stage.id,'stage-body-' ~ stage.id,'阶段' ~ (stage.ordinal + 1) ~ ('内容' if runtime_admin else '榜单'),standings=True) }}{% endif %}</div></header>
+{% if runtime_admin or page|default('home') == 'standings' %}<div id="stage-body-{{ stage.id }}">{% endif %}
+{% if stage.results.error %}
+<div class="notice error">！{{ stage.results.error }}</div>
+{% endif %}
+{% if page|default('home') != 'standings' %}
+<details class="panel compact">
+<summary>本阶段规则</summary>
+<dl class="rule-grid">
+{% for code,value in stage.rules.items() %}
+{% if code != 'games' and (code != 'points_draw' or stage.show_draws) %}
+<div>
+<dt>{{ rule_names.get(code, {'guess_unit':'竞猜对象','team_result_basis':'对阵胜负口径','ranking_tie_fallback':'完全同分处理'}.get(code,code)) }}</dt>
+<dd>{% if code == 'team_tiebreak_event' %}{{ game_type(value,event.schedule_colors) }}{% else %}{{ value }}{% endif %}</dd>
+</div>
+{% endif %}
+{% endfor %}
+</dl>
+<p>项目顺序：{% for game in stage.rules.games %}{{ loop.index }}.{{ game_type(game.type,event.schedule_colors) }}{{ '；' if not loop.last }}{% endfor %}
+</p>
+</details>
+{% endif %}
+{% if runtime_admin and event.state not in ['finalized','cancelled'] %}
+{% if stage.state in ['pending','prepared'] and event.roster_ready %}
+{% if stage.preparation_error %}
+<div class="panel muted"><h3>等待本阶段参赛名单</h3><p>{{ stage.preparation_error }} {{ '出线名单确定后，系统会按规则自动编排并发布。' if stage.automatic_draw else '名单确定后即可选择并编排对阵。' }}</p></div>
+{% else %}
+{% set group_editor = stage.state == 'prepared' and stage.groups %}
+{% call command('prepare_stage',event.id,{'stage_id':stage.id,'expected_revision':event.revision},'panel stack',form_id='stage-plan-' ~ stage.id) %}
+<h3>{{ '按规则生成并发布本阶段赛程' if stage.automatic_draw else '调整本阶段编排' if stage.state == 'prepared' else '生成并保存本阶段编排' }}</h3>
+<p>本阶段共{{ stage.preparation_entries|length }}{{ '支队伍' if event.is_team_event else '名参赛选手' }}。{% if stage.automatic_draw %}按配置的“{{ stage.rules.draw_method }}”编排，成功后直接发布。后续阶段的出线名单确定后，系统会自动完成这一步。{% elif group_editor %}赛程尚未发布，可在下方交换分组位置。保存后按调整后的分组重新生成对阵，保留其余分组位置，已录入的出场安排会一并重置。{% elif stage.state == 'prepared' %}赛程尚未发布，可修改下列设置后重新保存；重新保存会按当前设置重排对阵（随机抽取的部分会重新抽签），已录入的出场安排会一并重置。{% else %}保存后请核对对阵，再发布赛程。{% endif %}</p>
+{% if stage.draw.automatic_error %}<p class="notice error" role="alert">自动编排未发布：{{ stage.draw.automatic_error }}</p>{% endif %}
+{% if group_editor %}
+{% include 'events/_group_planner.html' %}
+{% elif stage.rules.get('group_assignment') == '组织者手动分组' %}
+<label>分组JSON（使用队名/姓名）<textarea name="groups" placeholder='{"A":["甲","乙"],"B":["丙","丁"]}' required>{{ stage.preparation_groups_text }}</textarea>
+</label>
+{% endif %}
+{% if not group_editor and stage.rules.get('group_assignment','').startswith('种子') %}
+<label>种子顺序，每行一名<textarea name="seeds" required>{{ stage.preparation_seeds_text }}</textarea>
+</label>
+{% endif %}
+{% if stage.rules.get('draw_method') == '组织者手动安排' %}
+{% include 'events/_draw_choices.html' %}
+{% endif %}
+<div class="stage-plan-actions"><button class="primary">{{ '按规则生成并发布' if stage.automatic_draw else '保存调整后的编排' if stage.state == 'prepared' else '生成并保存编排' }}</button>{% if stage.state == 'prepared' and not stage.automatic_draw %}<button type="submit" class="primary" form="publish-stage-{{ stage.id }}" data-stage-publish>发布本阶段赛程</button>{% endif %}</div>
+{% endcall %}
+{% endif %}
+{% endif %}
+{% if stage.state == 'prepared' and not stage.automatic_draw %}
+{% call command('publish_stage',event.id,{'stage_id':stage.id},form_id='publish-stage-' ~ stage.id,hidden=not stage.preparation_error and event.roster_ready) %}
+{% if stage.preparation_error or not event.roster_ready %}<button class="primary">发布本阶段赛程</button>{% endif %}
+{% endcall %}
+{% endif %}
+{% if stage.state == 'awaiting_draw' %}
+<div class="panel">
+<h3>同分需要抽签</h3>
+{% for tie in stage.results.ties %}
+<p>{{ tie|map('string')|list|length }}名同分：{% for entry in tie %}{{ event.names.get(entry,'未知') }}{{ '、' if not loop.last }}{% endfor %}
+</p>
+{% endfor %}
+{% call command('resolve_ties',event.id,{'stage_id':stage.id}) %}
+<button>执行同分抽签并保存结果</button>
+{% endcall %}
+</div>
+{% endif %}
+{% endif %}
+{% if stage.groups and page|default('home') != 'standings' and not (runtime_admin and stage.state == 'prepared' and not stage.preparation_error and event.state not in ['finalized','cancelled']) %}
+<div class="group-grid">
+{% for name,members in stage.groups.items() %}
+<div class="panel compact">
+<h3>{{ name }}组</h3>
+<p>
+{% for entry in members %}{{ event.names.get(entry,'未知') }}{{ '、' if not loop.last }}{% endfor %}
+</p>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+{% if page|default('home') != 'standings' %}
+<div class="matches">
+{% if stage.awaiting_lineups and not stage.matches %}<p class="panel muted">等待队长发布出场安排，双方确认后公开对阵详情。</p>{% endif %}
+{% for match in stage.matches %}
+{% if page|default('home') != 'referee' or match.can_claim or match.can_score %}
+{% include 'events/_match.html' %}
+{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+{% if page|default('home') == 'standings' and stage.knockout %}
+{% include 'events/_knockout_standings.html' %}
+{% elif stage.standings %}
+{% for group in stage.standings %}
+<div class="panel">
+<div class="panel-head standings-heading"><h3>{{ group.label }} · 阶段积分</h3>{% if page|default('home') == 'standings' %}<button type="button" class="table-detail-toggle" data-table-details="points-body-{{ stage.id }}-{{ loop.index }}" aria-controls="points-body-{{ stage.id }}-{{ loop.index }}-table" aria-expanded="false">显示详细统计</button>{{ collapse_button('points-toggle-' ~ stage.id ~ '-' ~ loop.index,'points-body-' ~ stage.id ~ '-' ~ loop.index,group.label ~ '阶段积分',standings=True) }}{% endif %}</div>
+<div class="table-scroll compact-standings" id="points-body-{{ stage.id }}-{{ loop.index }}" data-points-column="{{ 7 if stage.show_draws else 6 }}">
+<table id="points-body-{{ stage.id }}-{{ loop.index }}-table">
+<thead>
+<tr>
+<th>名次</th>
+<th>参赛方</th>
+<th>已赛场次</th>
+<th>胜</th>
+{% if stage.show_draws %}<th>平</th>{% endif %}
+<th>负</th>
+<th>积分</th>
+{% if not stage.is_chase %}<th>净胜小局</th>{% endif %}
+<th>净胜分</th>
+<th>出线</th>
+</tr>
+</thead>
+<tbody>
+{% for row in group.rows %}
+<tr{% if event.is_team_event and row.entry == event.actor.entry_id %} id="team-points-{{ stage.id }}" data-current-team data-stage-state="{{ stage.state }}"{% endif %}>
+<td>{{ row.rank }}</td>
+<td>{{ event.names.get(row.entry,'') }}</td>
+<td>{{ row.played }}</td>
+<td>{{ row.wins }}</td>
+{% if stage.show_draws %}<td>{{ row.draws }}</td>{% endif %}
+<td>{{ row.losses }}</td>
+<td>{{ row.points }}</td>
+{% if not stage.is_chase %}<td>{{ row.net_sets }}</td>{% endif %}
+<td>{{ row.net_points }}</td>
+<td>{{ '已出线' if row.entry in stage.results.qualified else '' }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div></div>
+{% endfor %}
+{% elif stage.results.rows %}
+<div class="panel">
+<div class="panel-head standings-heading"><h3>阶段排名</h3>{% if page|default('home') == 'standings' %}<button type="button" class="table-detail-toggle" data-table-details="ranking-body-{{ stage.id }}" aria-controls="ranking-body-{{ stage.id }}-table" aria-expanded="false">显示详细统计</button>{{ collapse_button('ranking-toggle-' ~ stage.id,'ranking-body-' ~ stage.id,'阶段排名',standings=True) }}{% endif %}</div>
+<div class="table-scroll compact-standings" id="ranking-body-{{ stage.id }}" data-points-column="{{ 7 if stage.show_draws else 6 }}">
+<table id="ranking-body-{{ stage.id }}-table">
+<thead>
+<tr>
+<th>名次</th>
+<th>参赛方</th>
+<th>小组</th>
+<th>胜</th>
+{% if stage.show_draws %}<th>平</th>{% endif %}
+<th>负</th>
+<th>积分</th>
+{% if not stage.is_chase %}<th>净胜小局</th>{% endif %}
+<th>净胜分</th>
+<th>出线</th>
+</tr>
+</thead>
+<tbody>
+{% for row in stage.results.rows %}
+<tr{% if event.is_team_event and row.entry == event.actor.entry_id %} id="team-points-{{ stage.id }}" data-current-team data-stage-state="{{ stage.state }}"{% endif %}>
+<td>{{ row.rank if row.rank is not none else '晋级者' }}</td>
+<td>{{ event.names.get(row.entry,'') }}</td>
+<td>{{ row.get('group','—') }}</td>
+<td>{{ row.get('wins','—') }}</td>
+{% if stage.show_draws %}<td>{{ row.get('draws','—') }}</td>{% endif %}
+<td>{{ row.get('losses','—') }}</td>
+<td>{{ row.get('points','—') }}</td>
+{% if not stage.is_chase %}<td>{{ row.get('net_sets','—') }}</td>{% endif %}
+<td>{{ row.get('net_points','—') }}</td>
+<td>{{ '已出线' if row.entry in stage.results.qualified else '' }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div></div>
+{% endif %}
+{% if runtime_admin and stage.state not in ['pending'] %}
+<details class="panel danger">
+<summary>阶段异常处理与回退</summary>
+<div class="stage-exception-grid">
+{% if event.state not in ['finalized','cancelled'] %}
+{% call command('withdraw',event.id,{'stage_id':stage.id},'stage-action-form') %}
+<h4>登记退赛</h4>
+<p class="muted">选择退赛方并填写原因，系统按本阶段规则处理。</p>
+<label>退赛方
+<select name="entry_id">
+{% for entry in stage.entries %}
+<option value="{{ entry }}">{{ event.names.get(entry,'') }}</option>
+{% endfor %}
+</select>
+</label>
+<label>退赛原因<input name="reason" placeholder="填写退赛原因" required></label>
+<button>按配置登记退赛</button>
+{% endcall %}
+{% endif %}
+{% call command('rollback_stage',event.id,{'stage_id':stage.id},'stage-action-form rollback-form') %}
+<h4>回退本阶段及之后</h4>
+<p class="muted">影响阶段{{ stage.ordinal + 1 }}至阶段{{ event.stages|length }}。原比赛、比分和最终快照将归档，相关阶段恢复待编排，需要重新抽签、排阵和比赛。</p>
+<label>回退原因<input name="reason" placeholder="填写回退原因" required></label>
+<label class="check">
+<input type="checkbox" name="acknowledge" value="yes" required><span>已核对影响范围，确认归档并撤回本阶段及之后的数据</span></label>
+<button class="danger-button">归档并回退</button>
+{% endcall %}
+</div>
+</details>
+{% endif %}
+{% if runtime_admin or page|default('home') == 'standings' %}</div>{% endif %}
+</section>
+{% elif page|default('home') != 'standings' %}
+<p class="panel muted">阶段{{ stage.ordinal + 1 }} · 赛程尚未发布。</p>
+{% endif %}

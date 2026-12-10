@@ -1,0 +1,14 @@
+{% set focus = namespace(match=none,stage=none,priority=99) %}
+{% for stage in event.stages %}{% for match in (stage.matches if team else stage.schedule_matches) %}
+{% if event.actor.entry_id in [match.entry_a,match.entry_b] and match.state in ['running','ready','waiting'] %}
+{% set priority = 0 if match.state == 'running' else 1 if match.state == 'ready' else 2 %}
+{% if priority < focus.priority %}{% set focus.match = match %}{% set focus.stage = stage %}{% set focus.priority = priority %}{% endif %}
+{% endif %}{% endfor %}{% endfor %}
+<section class="panel home-focus" id="home-focus" aria-labelledby="home-focus-title">
+<div class="panel-head"><h2 id="home-focus-title">{{ '正在比赛' if focus.priority == 0 else '本队待进行对阵' if team else '我的待进行对阵' }}</h2>{% if focus.match %}<span class="badge">{{ runtime_labels.get(focus.match.state,focus.match.state) }}</span>{% endif %}</div>
+{% if focus.match %}
+<p class="focus-opponents">{{ focus.match.label_a }} <span class="muted">VS</span> {{ focus.match.label_b }}</p>
+<p class="muted">阶段{{ focus.stage.ordinal + 1 }} · {{ focus.match.bracket_label }} · 第{{ focus.match.round_no }}轮 · 第{{ focus.match.slot_no }}场{% set courts = focus.match.projects|selectattr('court')|map(attribute='court')|unique|list %}{% if courts %} · 场地：{{ courts|join('、') }}{% else %} · 场地待裁判确认{% endif %}</p>
+{% else %}<p class="muted">{{ '本届赛事已结束，可查看最终成绩。' if event.state == 'finalized' else '暂无待进行对阵，请关注赛程与后续阶段发布。' }}</p>{% endif %}
+<div class="focus-actions"><a class="button primary" href="{{ url_for('events.board',event_id=event.id,page='schedule',teams=event.actor.entry_id) }}{{ '#schedule-match-' ~ focus.match.id if focus.match else '' }}">查看{{ '本队' if team else '我的' }}赛程</a>{% if team and team.is_captain %}<a class="button" href="#my-lineups">安排出场</a>{% endif %}{% if team %}<a class="button" href="{{ url_for('events.board',event_id=event.id,page='standings') }}#team-standings">查看队伍积分</a>{% endif %}<a class="button" href="{{ url_for('events.board',event_id=event.id,page='standings') }}#my-player-points">{{ '查看个人积分' if team else '查看积分' }}</a></div>
+</section>

@@ -1,0 +1,24 @@
+{% set roster = roster_summary(event.config.participants, event.config.participant_count, event.config.tournament_mode) %}
+{% if runtime_admin and roster and roster.rows %}
+<section class="panel" id="participants">
+  <h2>参赛名单（已随配置导入）</h2>
+  <p class="muted">
+    {{ '共 ' ~ roster.count ~ ' 支队伍' if roster.mode == 'team' else '共 ' ~ roster.count ~ ' 人' }}
+    {% if roster.source %}· 来源：{{ roster.source }}{% endif %}
+    {% if event.roster_ready %}· 已核验{% endif %}
+  </p>
+  {% if roster.mode == 'team' %}
+  <div class="group-grid">
+    {% for unit in roster.rows %}
+    <details class="panel compact">
+      <summary>{{ loop.index }}. {{ unit.name }}{% if unit.sub %} · {{ unit.sub }}{% endif %} · {{ unit.count }}人</summary>
+      <p class="muted">成员：{{ unit.members|join('、') }}</p>
+    </details>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="panel compact"><p>{{ roster.rows|map(attribute='name')|join('、') }}</p></div>
+  {% endif %}
+  <p class="muted">名单随正式配置导入并锁定，如需更正请在配置器中重新生成配置后新建赛事实例；这里的名单仅供核对。</p>
+</section>
+{% endif %}

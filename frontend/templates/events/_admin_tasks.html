@@ -1,0 +1,16 @@
+{% set tasks = namespace(count=0) %}
+<section class="panel task-summary" id="event-tasks" aria-labelledby="event-tasks-title">
+<div class="panel-head"><h2 id="event-tasks-title">待处理事项</h2><span class="muted">查看提示后进入对应分区处理</span></div>
+<ul class="task-list">
+{% if event.state not in ['finalized','cancelled'] %}
+{% if not event.roster_ready %}{% set tasks.count = tasks.count + 1 %}<li><a href="#event-roster-settings">待处理 · 导入参赛名单</a></li>{% endif %}
+{% for stage in event.stages %}
+{% if stage.results.error or stage.draw.automatic_error %}{% set tasks.count = tasks.count + 1 %}<li><a href="#stage-{{ stage.id }}">待处理 · 阶段{{ stage.ordinal + 1 }}：{{ stage.results.error or stage.draw.automatic_error }}</a></li>
+{% elif stage.state == 'awaiting_draw' %}{% set tasks.count = tasks.count + 1 %}<li><a href="#stage-{{ stage.id }}">待处理 · 阶段{{ stage.ordinal + 1 }}：同分抽签</a></li>
+{% elif stage.state in ['pending','prepared'] %}{% set tasks.count = tasks.count + 1 %}<li><a href="#stage-{{ stage.id }}">{{ '等待' if stage.preparation_error else '待处理' }} · 阶段{{ stage.ordinal + 1 }}：{{ stage.preparation_error if stage.preparation_error else '核对并发布赛程' if stage.state == 'prepared' else '生成阶段编排' }}</a></li>{% endif %}
+{% if event.is_team_event and stage.state == 'active' %}{% set lineups = namespace(count=0) %}{% for match in stage.matches if match.state in ['ready','waiting'] and not match.lineups_public %}{% set lineups.count = lineups.count + 1 %}{% endfor %}{% if lineups.count %}{% set tasks.count = tasks.count + 1 %}<li><a href="#stage-{{ stage.id }}">等待 · 阶段{{ stage.ordinal + 1 }}：{{ lineups.count }}场对阵待队长发布阵容</a></li>{% endif %}{% endif %}
+{% endfor %}
+{% if event.state == 'awaiting_confirmation' %}{% set tasks.count = tasks.count + 1 %}<li><a href="#end-confirm">等待 · 比赛结束确认（{{ event.confirmation.confirmed|length }} / {{ event.confirmation.required }}人）</a></li>{% endif %}
+{% endif %}
+</ul>{% if not tasks.count %}<p class="muted">{{ '赛事已归档，可查看最终成绩与导出记录。' if event.state in ['finalized','cancelled'] else '暂无待处理事项。' }}</p>{% else %}<p class="muted">共 {{ tasks.count }} 项提示；“等待”事项需前序结果或相关人员确认。</p>{% endif %}
+</section>

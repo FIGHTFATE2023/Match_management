@@ -1,0 +1,12 @@
+<section class="directory" data-directory data-directory-unit="{{ '支队伍' if event.is_team_event else '名选手' }}" aria-labelledby="directory-title">
+<div class="directory-tools"><h2 id="directory-title">{{ '参赛队伍' if event.is_team_event else '参赛选手' }}</h2><label class="directory-search"><span class="sr-only">搜索姓名或队伍</span><input type="search" data-directory-search placeholder="{{ '搜索队伍、队长或队员姓名' if event.is_team_event else '搜索选手姓名' }}" autocomplete="off"></label><button type="button" data-directory-clear hidden>清除搜索</button></div>
+<p class="muted" data-directory-count role="status" aria-live="polite">共 {{ event.entries|length }} {{ '支队伍' if event.is_team_event else '名选手' }}</p>
+<div class="team-grid">
+{% for entry in event.entries %}<section class="panel directory-card" id="directory-entry-{{ entry.id }}" data-directory-card data-entry-name="{{ entry.name }}" data-search="{{ entry.name }} {{ entry.captain or '' }} {{ entry.members|map(attribute='name')|join(' ') }}">
+<div class="panel-head"><h3>{{ entry.name }}</h3><span class="badge">{{ (entry.members|length) ~ '人' if event.is_team_event else '参赛选手' }}</span></div>
+{% if event.is_team_event %}<p class="muted">队长：{{ entry.captain or '待确认' }}</p>
+<details id="directory-members-{{ entry.id }}"><summary>查看队员 · {{ entry.members|length }}人</summary><ul class="member-list">{% for member in entry.members %}<li class="member" data-directory-member data-member-name="{{ member.name }}"><span class="member-name">{{ member.name }}</span>{% if member.name == entry.captain %}<span class="badge">队长</span>{% endif %}</li>{% endfor %}</ul></details>
+{% else %}{% for member in entry.members if member.gender %}<p class="muted">{{ member.gender }}</p>{% endfor %}{% endif %}
+</section>{% else %}<p class="panel muted">参赛名单尚未导入。</p>{% endfor %}
+</div><p class="notice" data-directory-empty hidden>没有找到匹配的姓名或队伍，请调整搜索条件。</p>
+</section>

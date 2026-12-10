@@ -1,0 +1,19 @@
+{% if event.actor.name %}
+<section class="panel passcode-panel" id="passcode">
+  <h2>我的登录验证码</h2>
+  <p class="muted">修改仅影响「{{ event.actor.name }}」的账号。</p>
+  <details>
+    <summary>修改我的验证码</summary>
+    <form method="post" action="{{ url_for('events.pin',event_id=event.id) }}" class="passcode-form">
+      <input type="hidden" name="csrf" value="{{ event_csrf }}">
+      <label>当前验证码
+        <input name="old_pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="原4位验证码" autocomplete="current-password" required>
+      </label>
+      <label>新验证码
+        <input name="new_pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="新4位验证码" autocomplete="new-password" required>
+      </label>
+      <button type="submit">保存验证码</button>
+    </form>
+  </details>
+</section>
+{% endif %}

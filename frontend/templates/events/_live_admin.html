@@ -1,0 +1,27 @@
+<section class="panel live-admin-panel">
+<h2>赛事直播画面（按场地绑定）</h2>
+<p class="muted">可同时配置多路画面。裁判在裁判台录入的场地号与本页场地一致时，「查看赛程 → 正在进行」的对应比赛卡片下会出现「观看直播」按钮；直播页标题和比分也会随该场地的比赛自动更新。画面由 B站官方播放器直连观众浏览器，本服务器不转发、不存储任何视频流量。</p>
+{% set live_action = url_for('events.save_live_feed', event_id=event.id) %}
+<div class="live-feed-list">
+{% for feed in event.live_feeds %}
+<form method="post" action="{{ live_action }}" class="live-feed-row" id="live-feed-{{ feed.id }}" data-live-feed-id="{{ feed.id }}">
+<input type="hidden" name="csrf" value="{{ event_csrf }}">
+<input type="hidden" name="feed_id" value="{{ feed.id }}">
+<label>场地号<input name="court" value="{{ feed.court }}" maxlength="20" required placeholder="例如 1号场地"></label>
+<label>B站直播源<input name="room" value="{{ feed.room }}" required placeholder="房间号 / 分享链接"></label>
+<div class="live-feed-actions"><button class="btn primary">保存修改</button><button class="btn ghost danger-button" name="action" value="delete" formnovalidate>删除</button></div>
+</form>
+{% endfor %}
+</div>
+{% if not event.live_feeds %}<p class="muted live-feed-empty">尚未绑定任何场地画面，前台不会显示「赛事直播」入口；在下方新增第一路后自动开启。</p>{% endif %}
+<details class="live-feed-add"{% if not event.live_feeds %} open{% endif %}>
+<summary>新增直播画面</summary>
+<form method="post" action="{{ live_action }}" class="live-feed-row">
+<input type="hidden" name="csrf" value="{{ event_csrf }}">
+<label>场地号<input name="court" maxlength="20" required placeholder="例如 1号场地"></label>
+<label>B站直播源<input name="room" required placeholder="房间号 / live.bilibili.com / b23.tv 分享链接"></label>
+<div class="live-feed-actions"><button class="btn primary">添加画面</button></div>
+</form>
+<p class="muted">保存时自动提取链接中的房间号并转为真实号；场地号支持「1」「1号场地」「１号场地」等写法，开播后自动关联该场地的比赛。</p>
+</details>
+</section>

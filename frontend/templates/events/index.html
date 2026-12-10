@@ -1,0 +1,3 @@
+{% extends 'events/base.html' %}{% block title %}赛事列表 · 比赛管理系统{% endblock %}{% block content %}
+<section class="hero"><div><p class="eyebrow">比赛管理系统</p><h1>选择你要进入的赛事</h1><p>点击赛事后登录，系统将按你的身份显示队伍信息和功能入口。</p></div></section>
+<div class="event-grid">{% for item in events %}<a class="panel event-card" href="{{ url_for('events.login',event_id=item.id) }}"><div class="row"><span class="badge">{{ runtime_labels.get(item.state,item.state) }}</span>{% if item.active %}<span class="muted">当前赛事</span>{% endif %}</div><h2 data-marquee class="event-name-marquee"><span class="marquee-inner">{{ item.name }}</span></h2><span>登录并进入 →</span></a>{% else %}<section class="panel empty">暂无赛事，请等待管理员发布。</section>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,61 @@
+{% from 'events/_collapse_button.html' import collapse_button %}
+{% set points_name = event.actor.name ~ ('（' ~ event.actor.replacement.from ~ '）' if event.actor.replacement and event.actor.replacement.from != event.actor.name else '') %}
+{% set personal_points = namespace(found=false) %}
+<section class="panel" id="player-standings" data-section-panel="standings">
+<div class="panel-head standings-heading"><h2>选手积分</h2>{{ collapse_button('players-toggle','players-body','选手积分',standings=True) }}</div>
+<div id="players-body">
+{% if event.player_standings %}
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>名次</th><th>选手</th>{% if event.is_team_event %}<th>队伍</th>{% endif %}<th>得分</th><th>最高连得</th><th>{{ '获胜/参与' if event.player_set_stats else '参与局数' }}</th></tr>
+</thead>
+<tbody>
+{% for row in event.player_standings %}
+{% if row.entry_id == event.actor.entry_id and row.name in [event.actor.name, points_name] %}{% set personal_points.found = true %}{% endif %}
+<tr{% if row.entry_id == event.actor.entry_id and row.name in [event.actor.name, points_name] %} id="my-player-points" data-current-player{% endif %}>
+<td>{{ loop.index }}</td>
+<td><strong>{{ row.name }}</strong></td>
+{% if event.is_team_event %}<td>{{ row.team }}</td>{% endif %}
+<td>{{ row.points }}</td>
+<td>{{ row.best_streak }}</td>
+<td>{% if event.player_set_stats %}{{ row.wins }}/{{ row.set_games }}{% else %}{{ row.games }}{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}<p class="muted">还没有已结束的小局，选手数据会在裁判确认本局结束后出现。</p>{% endif %}
+{% if event.actor.entry_id and not personal_points.found %}<p class="notice" id="my-player-points" data-points-empty>你暂无个人积分记录；你参与的小局经裁判确认结束后，积分会显示在这里。</p>{% endif %}
+<p class="muted">得分 = 参与的已结束小局中己方在本局的增量得分，双打两人共享本小局得分；最高连得 = 单局内己方最长连续得分。排序依次为得分、最高连得、参与局数。</p>
+{% if event.player_set_stats %}<p class="muted">获胜/参与 = 已获胜小局数 / 已参与并结束的小局数{% if event.player_mixed_scoring %}，仅统计独立计分阶段，追分阶段仍计入得分和总参与局数{% endif %}。</p>{% endif %}
+</div></section>
+{% if event.config.guess_enabled == '开设比赛竞猜' %}
+<section class="panel" id="guess-standings" data-section-panel="standings"><div class="panel-head standings-heading"><h2>竞猜积分榜</h2>{{ collapse_button('guess-standings-toggle','guess-standings-body','竞猜积分榜',standings=True) }}</div>
+<div id="guess-standings-body" class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>名次</th>
+<th>姓名</th>
+<th>竞猜积分</th>
+<th>命中数</th>
+</tr>
+</thead>
+<tbody>
+{% for row in event.guessing.leaderboard %}
+<tr>
+<td>{{ loop.index }}</td>
+<td>{{ row.name }}</td>
+<td>{{ '%.2f'|format(row.score) }}</td>
+<td>{{ row.hits }}</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="4">暂无竞猜记录</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div></section>
+{% endif %}

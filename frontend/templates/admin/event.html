@@ -1,0 +1,23 @@
+{% extends 'admin/base.html' %}
+{% from 'events/_forms.html' import command with context %}
+{% block title %}{{ event.name }}{% endblock %}
+{% block crumb %}比赛数据管理 / {{ event.name }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='events/runtime.css') }}?v={{ asset_v }}-admin-stage1-gamecolors1-priorityui1-round2-priority3-navigation1"><link rel="stylesheet" href="{{ url_for('static',filename='events/admin-runtime.css') }}?v={{ asset_v }}-partial1-live4feeds4-priorityui1-round2-navigation1">{% endblock %}
+{% block content %}
+<div id="event-runtime" data-revision="{{ event.revision }}" data-revision-url="{{ url_for('events.revision',event_id=event.id) }}">
+<div id="runtime-update" class="notice" hidden></div>
+<div id="runtime-error" class="notice error" role="alert" hidden></div>
+<section class="admin-page-head"><div><h1>{{ event.name }}</h1><p>{{ runtime_labels.get(event.state,event.state) }} · {{ event.stages|length }}个阶段</p></div><div>{% if event.state in ['preparing','running'] %}<a class="btn primary" href="{{ url_for('events.admin_account_new',event_id=event.id) }}">添加选手</a> {% endif %}<a class="btn ghost" href="{{ url_for('events.admin_competitions') }}">返回赛事列表</a></div></section>
+{% if event.state in ['finalized','cancelled'] %}<section class="panel"><a class="btn" href="{{ url_for('events.export_html',event_id=event.id) }}">导出离线网页</a> <a class="btn ghost" href="{{ url_for('events.export_records',event_id=event.id) }}">导出比赛记录</a></section>{% endif %}
+{% include 'events/_event_overview.html' %}
+{% include 'events/_admin_tasks.html' %}
+<div class="section-toolbar admin-section-toolbar"><nav class="event-section-nav section-tabs" data-anchor-navigation aria-label="赛事管理分区"><a class="btn" href="#event-stages">阶段与比赛</a><a class="btn" href="#event-roster-settings">参赛名单</a><a class="btn" href="#event-live-settings">直播设置</a><a class="btn" href="#event-organizer-settings">赛事操作</a></nav><label class="stage-switch">阶段<select data-stage-switch="event-stages" aria-label="切换管理阶段"><option value="all">全部阶段</option>{% for stage in event.stages %}<option value="{{ stage.id }}">阶段{{ stage.ordinal + 1 }} · {{ runtime_labels.get(stage.state,stage.state) }}</option>{% endfor %}</select></label></div>
+{% if not event.roster_ready %}{% include 'events/_roster.html' %}{% endif %}
+<div id="event-stages" data-stage-scope>{% for stage in event.stages %}{% include 'events/_stage.html' %}{% endfor %}</div>
+{% include 'events/_results.html' %}
+<details class="panel event-settings" id="event-roster-settings"><summary>参赛名单与导入信息</summary>{% include 'events/_participants.html' %}</details>
+<details class="panel event-settings" id="event-live-settings"><summary>直播设置 · 按场地配置画面</summary>{% include 'events/_live_admin.html' %}</details>
+<div id="event-organizer-settings">{% include 'events/_organizer.html' %}</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='events/section-navigation.js') }}?v=sections2"></script><script src="{{ url_for('static',filename='events/live-admin.js') }}?v={{ asset_v }}-added1"></script><script src="{{ url_for('static',filename='events/runtime.js') }}?v={{ asset_v }}-partial1-bulklineup1-priorityui1-round2"></script><script src="{{ url_for('static',filename='events/stage-planning.js') }}?v={{ asset_v }}-partial1"></script><script src="{{ url_for('static',filename='events/standings.js') }}?v={{ asset_v }}-1-round2-navigation1"></script>{% endblock %}

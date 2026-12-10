@@ -2,9 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <title>{% block title %}后台管理{% endblock %} · 比赛管理系统</title>
-  <link rel="stylesheet" href="/static/admin.css?v={{ asset_v }}">
+  <link rel="stylesheet" href="/static/admin.css?v={{ asset_v }}-round2-priority3-navigation1">
+  <link rel="stylesheet" href="{{ url_for('static',filename='credential-visibility.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='project-footer.css') }}?v=footer1">
+{% block styles %}{% endblock %}<meta name="theme-color" content="#151c26">
+<link rel="stylesheet" href="{{ url_for('static',filename='mobile.css') }}?v=round2">
+<link rel="stylesheet" href="{{ url_for('static',filename='events/sync-status.css') }}?v=round2">
+<link rel="stylesheet" href="{{ url_for('static',filename='ui-foundations.css') }}?v=foundations3">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -13,25 +19,21 @@
       <span class="admin-brand-mark" aria-hidden="true">管</span>
       <div>
         <strong>后台管理</strong>
-        <small>比赛数据 · 账号资料</small>
+        <small>赛事管理 · 账号资料</small>
       </div>
     </div>
     <nav class="admin-nav" aria-label="后台导航">
-      <a class="admin-nav-item{% if request.path == url_for('admin.dashboard') %} is-active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+      <a class="admin-nav-item{% if request.path == url_for('events.admin_dashboard') %} is-active{% endif %}" href="{{ url_for('events.admin_dashboard') }}">
         <span class="nav-icon" aria-hidden="true">▦</span> 概览
       </a>
-      <a class="admin-nav-item{% if request.path.startswith('/admin/competitions') %} is-active{% endif %}" href="{{ url_for('admin.competitions') }}">
+      <a class="admin-nav-item{% if request.path.startswith('/admin/competitions') %} is-active{% endif %}" href="{{ url_for('events.admin_competitions') }}">
         <span class="nav-icon" aria-hidden="true">▤</span> 比赛数据管理
       </a>
-      <a class="admin-nav-item{% if request.path.startswith('/admin/accounts') %} is-active{% endif %}" href="{{ url_for('admin.accounts') }}">
+      <a class="admin-nav-item{% if request.path.startswith('/admin/accounts') %} is-active{% endif %}" href="{{ url_for('events.admin_accounts') }}">
         <span class="nav-icon" aria-hidden="true">♙</span> 账号管理
-      </a>
-      <a class="admin-nav-item{% if request.path.startswith('/admin/spectators') %} is-active{% endif %}" href="{{ url_for('admin.spectators') }}">
-        <span class="nav-icon" aria-hidden="true">◇</span> 观众账号清理
       </a>
     </nav>
     <div class="admin-side-foot">
-      <a class="admin-nav-item" href="/" target="_blank" rel="noopener">↗ 查看前台</a>
       <div class="admin-side-tip">直接维护前台真实比赛与账号数据，保存后立即同步</div>
     </div>
   </aside>
@@ -40,10 +42,10 @@
     <header class="admin-topbar">
       <div class="admin-crumb">后台管理 / {% block crumb %}概览{% endblock %}</div>
       <div class="admin-user">
-        <span class="admin-avatar" aria-hidden="true">{{ (admin_user.display_name or admin_user.username)[0] }}</span>
-        <span class="admin-user-name">{{ admin_user.display_name or admin_user.username }}</span>
-        <form method="post" action="{{ url_for('admin.logout') }}" class="inline-form">
+        <a class="btn ghost" href="{{ url_for('events.admin_change_password') }}"{% if request.path == url_for('events.admin_change_password') %} aria-current="page"{% endif %}>修改验证码</a>
+        <form method="post" action="{{ url_for('events.admin_logout') }}" class="inline-form">
           <input type="hidden" name="csrf" value="{{ admin_csrf }}">
+          {% if event is defined and event.id %}<input type="hidden" name="event_id" value="{{ event.id }}">{% endif %}
           <button class="btn ghost" type="submit">退出</button>
         </form>
       </div>
@@ -63,11 +65,18 @@
         {% endif %}
       {% endwith %}
 
+      {% if event is defined %}{% include 'shared/_sync_status.html' %}{% endif %}
       {% block content %}{% endblock %}
     </main>
+    {% include 'shared/_project_footer.html' %}
   </div>
 </div>
-<script src="/static/admin.js?v={{ asset_v }}"></script>
+<button type="button" class="back-to-top" id="back-to-top" aria-label="返回顶部" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="{{ url_for('static',filename='events/sync-status.js') }}?v=round2"></script>
+<script src="/static/admin.js?v={{ asset_v }}-priority3-navigation1"></script>
+<script src="{{ url_for('static',filename='events/partial.js') }}?v={{ asset_v }}-partial4-formaction-round2"></script>
+<script src="{{ url_for('static',filename='credential-visibility.js') }}"></script>
+<script src="{{ url_for('static',filename='back-to-top.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

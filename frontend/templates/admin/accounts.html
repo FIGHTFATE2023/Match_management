@@ -1,95 +1,16 @@
-{% extends "admin/base.html" %}
-{% block title %}账号管理{% endblock %}
-{% block crumb %}账号管理{% endblock %}
-
-{% block content %}
-  <section class="admin-page-head">
-    <div>
-      <h1>账号管理</h1>
-      <p>直接管理前台真实的队员与老师名单，可编辑资料、角色与启用状态；禁用后对方立即无法登录。</p>
-    </div>
-    <a class="btn primary" href="{{ url_for('admin.account_new') }}">＋ 新增账号</a>
-  </section>
-
-  <section class="panel">
-    <form class="filter-bar" method="get" action="{{ url_for('admin.accounts') }}">
-      <label class="filter-field filter-grow">
-        <span>关键词</span>
-        <input type="search" name="q" value="{{ q }}" placeholder="姓名 / 组别">
-      </label>
-      <label class="filter-field">
-        <span>角色</span>
-        <select name="role">
-          <option value="">全部角色</option>
-          {% for r in role_choices %}
-            <option value="{{ r }}"{% if role == r %} selected{% endif %}>{{ r }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label class="filter-field">
-        <span>状态</span>
-        <select name="enabled">
-          <option value="">全部状态</option>
-          <option value="1"{% if enabled == '1' %} selected{% endif %}>已启用</option>
-          <option value="0"{% if enabled == '0' %} selected{% endif %}>已禁用</option>
-        </select>
-      </label>
-      <button class="btn" type="submit">搜索</button>
-      <a class="btn ghost" href="{{ url_for('admin.accounts') }}">重置</a>
-    </form>
-
-    <div class="result-bar">
-      <span>共 <strong>{{ total }}</strong> 个真实账号{% if q or role or enabled %}（已筛选）{% endif %}</span>
-      <span>第 {{ page }} / {{ pages }} 页</span>
-    </div>
-
-    {% if rows %}
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr><th>ID</th><th>姓名</th><th>类型</th><th>角色</th><th>组别 / 性别</th><th>状态</th><th>操作</th></tr>
-        </thead>
-        <tbody>
-          {% for row in rows %}
-          <tr>
-            <td class="cell-id">#{{ row.id }}</td>
-            <td class="cell-strong">{{ row.username }}</td>
-            <td><span class="tag tag-role">{{ '队员' if row.source == 'player' else '老师' }}</span></td>
-            <td>{{ row.role }}</td>
-            <td class="cell-contact">{{ row.team ~ ' 组' if row.team else '—' }}{% if row.gender %}<br><span class="cell-sub">{{ row.gender }}</span>{% endif %}</td>
-            <td>
-              <span class="tag tag-{{ 'enabled' if row.enabled else 'disabled' }}">{{ '已启用' if row.enabled else '已禁用' }}</span>
-              <form method="post" action="{{ url_for('admin.account_toggle', key=row.key) }}" class="inline-form">
-                <input type="hidden" name="csrf" value="{{ admin_csrf }}">
-                <button class="link-btn" type="submit"
-                        data-confirm-click="确认{{ '禁用' if row.enabled else '启用' }}账号「{{ row.username }}」？禁用后对方立即无法登录。">
-                  {{ '禁用' if row.enabled else '启用' }}
-                </button>
-              </form>
-            </td>
-            <td class="cell-actions">
-              <a class="link-btn" href="{{ url_for('admin.account_edit', key=row.key) }}">编辑</a>
-              <form method="post" action="{{ url_for('admin.account_delete', key=row.key) }}" class="inline-form">
-                <input type="hidden" name="csrf" value="{{ admin_csrf }}">
-                <button class="link-btn link-danger" type="submit"
-                        data-confirm-click="确认从真实名单中删除「{{ row.username }}」？历史比赛记录中的姓名不会改写。">删除</button>
-              </form>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-      <p class="empty-state">没有符合条件的账号，试试调整筛选条件或新增一个。</p>
-    {% endif %}
-
-    {% if pages > 1 %}
-    <nav class="pager" aria-label="分页">
-      {% if page > 1 %}<a class="btn ghost" href="{{ url_for('admin.accounts', q=q, role=role, enabled=enabled, page=page-1) }}">上一页</a>{% endif %}
-      <span class="pager-current">{{ page }} / {{ pages }}</span>
-      {% if page < pages %}<a class="btn ghost" href="{{ url_for('admin.accounts', q=q, role=role, enabled=enabled, page=page+1) }}">下一页</a>{% endif %}
-    </nav>
-    {% endif %}
-  </section>
-{% endblock %}
+{% extends 'admin/base.html' %}{% block title %}{{ '观众账号' if spectators else '账号管理' }}{% endblock %}{% block crumb %}{{ '观众账号' if spectators else '账号管理' }}{% endblock %}{% block content %}
+{% macro account_actions(person) %}<a class="link-btn" href="{{ url_for('events.admin_account_replace', person_id=person.id, return_to=target) }}">替换</a><form class="inline-form" method="post" action="{{ url_for('events.admin_reset_pin', person_id=person.id, return_to=target) }}" data-confirm="确认将此账号的验证码重置为1234？原登录会话将失效。"><input type="hidden" name="csrf" value="{{ admin_csrf }}"><input type="hidden" name="return_to" value="{{ target }}"><button class="link-btn">重置验证码</button></form><form class="inline-form" method="post" action="{{ url_for('events.admin_account_delete', person_id=person.id, return_to=target) }}" data-confirm="确认删除账号「{{ person.name }}」？队伍名单会同步移除该姓名，历史比赛记录保留，操作不可撤销。"><input type="hidden" name="csrf" value="{{ admin_csrf }}"><input type="hidden" name="return_to" value="{{ target }}"><button class="link-btn link-danger">删除</button></form>{% endmacro %}
+<section class="admin-page-head"><div><h1>{{ '观众账号' if spectators else '账号管理' }}</h1><p>{{ '按赛事管理观众登录账号；可添加、替换或删除，删除后该姓名下次登录将作为新观众。' if spectators else '按赛事管理人员账号；团体赛可添加队员，个人循环赛可补录选手并生成组内对局。' }}</p></div><a class="btn primary" href="{{ url_for('events.admin_account_new', return_to=target, event_id=event_id) }}">{{ '＋ 添加观众' if spectators else '＋ 添加账号 / 选手' }}</a></section>
+<section class="panel"><form id="account-filters" method="get" class="filter-bar"><label class="filter-field filter-grow"><span>关键词</span><input name="q" type="search" value="{{ q }}" placeholder="姓名 / 队伍 / 赛事"></label><label class="filter-field"><span>赛事</span><select name="event_id" data-account-event-filter><option value="">全部赛事</option>{% for item in events %}<option value="{{ item.id }}"{% if event_id == item.id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label><label class="filter-field"><span>队伍</span><select id="account-team" name="entry_id" form="account-filters" data-account-filter aria-label="筛选队伍">
+<option value="">全部队伍</option><option value="unassigned"{% if entry_id == 'unassigned' %} selected{% endif %}>无所属队伍</option>
+{% for team in team_choices %}<option value="{{ team.id }}"{% if entry_id == team.id %} selected{% endif %}>{{ team.name }}{% if not event_id %} · {{ team.event_name }}{% endif %}</option>{% endfor %}
+</select></label><label class="filter-field"><span>身份</span><select id="account-role" name="role" form="account-filters" data-account-filter aria-label="筛选身份">
+<option value="">全部身份</option>{% for value in role_choices %}<option value="{{ value }}"{% if role == value %} selected{% endif %}>{{ runtime_labels.get(value,value) }}</option>{% endfor %}
+</select></label><button class="btn">搜索</button><a class="btn ghost" href="{{ url_for(request.endpoint) }}">重置</a></form>
+<div class="result-bar"><span>共 {{ total }} 个账号</span><span>第 {{ page }} / {{ pages }} 页</span></div><div class="table-wrap account-desktop"><table class="data-table"><thead><tr><th>姓名</th><th>赛事</th><th>队伍</th><th>身份</th><th>操作</th></tr></thead><tbody>{% for person in rows %}<tr><td>{{ person.name }}</td><td>{{ person.event_name }}</td><td>{{ person.team or '—' }}</td><td>{% for role in person.roles %}{{ runtime_labels.get(role,role) }}{{ ' / ' if not loop.last }}{% endfor %}</td><td class="cell-actions">{{ account_actions(person) }}</td></tr>{% else %}<tr><td colspan="5">暂无符合条件的账号。</td></tr>{% endfor %}</tbody></table></div><div class="account-mobile" aria-label="账号列表">
+{% for person in rows %}<article class="account-card">
+<h2>{{ person.name }}</h2><p class="account-event">{{ person.event_name }}</p>
+<dl><div><dt>队伍</dt><dd>{{ person.team or '无所属队伍' }}</dd></div><div><dt>身份</dt><dd>{% for role in person.roles %}{{ runtime_labels.get(role,role) }}{{ ' / ' if not loop.last }}{% endfor %}</dd></div></dl>
+<details class="account-more"><summary aria-label="更多操作 · {{ person.name }}">更多操作</summary><div class="account-action-list">{{ account_actions(person) }}</div></details>
+</article>{% else %}<p class="empty-state">暂无符合条件的账号。</p>{% endfor %}
+</div>{% include 'admin/_pager.html' %}</section>{% endblock %}

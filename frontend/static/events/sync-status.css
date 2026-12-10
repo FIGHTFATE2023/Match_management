@@ -1,0 +1,23 @@
+.sync-status { display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; min-height:30px; margin:0 0 14px; font-size:12px; color:var(--muted,var(--text-dim,#a0aec0)); }
+.sync-state::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:7px; background:var(--green,#48c774); }
+.sync-status[data-state=offline] .sync-state,.sync-status[data-state=delayed] .sync-state { color:var(--red,#f07178); }
+.sync-status[data-state=offline] .sync-state::before,.sync-status[data-state=delayed] .sync-state::before { background:currentColor; }
+.sync-status[data-state=reconnecting] .sync-state { color:var(--gold,#e5b54d); }
+.sync-status[data-state=reconnecting] .sync-state::before { background:currentColor; }
+.sync-retry { font:inherit; color:var(--accent,#4f9dff); border:1px solid currentColor; background:transparent; border-radius:7px; padding:6px 10px; cursor:pointer; }
+.sync-retry[hidden] { display:none; }
+
+.sync-status { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"state retry" "time retry"; gap:0 12px; min-height:44px; }
+.sync-state { grid-area:state; }
+.sync-time { grid-area:time; font-size:11px; }
+.sync-retry { grid-area:retry; }
+
+/* 页头名称下的小号提示，重连按钮保留独立的可操作区域。 */
+.site-brand { min-width:0; flex:1 1 auto; }
+.site-brand .sync-status {
+  display:flex; flex-wrap:wrap; gap:1px 8px; min-height:14px;
+  margin:3px 0 0; font-size:10px; font-weight:400; line-height:1.4;
+}
+.site-brand .sync-time { font-size:inherit; white-space:nowrap; }
+.site-brand .sync-state::before { width:4px; height:4px; margin-right:4px; vertical-align:middle; }
+.site-brand .sync-retry { padding:3px 6px; }

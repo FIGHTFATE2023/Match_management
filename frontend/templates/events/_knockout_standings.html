@@ -1,0 +1,27 @@
+{% from 'events/_collapse_button.html' import collapse_button %}
+<section class="panel knockout-standings" data-knockout-stage="{{ stage.id }}">
+<div class="panel-head standings-heading"><h3>{{ stage.knockout.lanes[0].label if stage.knockout.lanes else '对阵图' }}</h3>{{ collapse_button('knockout-toggle-' ~ stage.id,'knockout-body-' ~ stage.id,'阶段' ~ (stage.ordinal + 1) ~ '对阵图',standings=True) }}</div>
+<div id="knockout-body-{{ stage.id }}">
+{% for lane in stage.knockout.lanes %}
+<section class="knockout-lane">
+{% if not loop.first %}<div class="panel-head"><h4>{{ lane.label }}</h4></div>{% endif %}
+<div class="knockout-round-header"><div class="knockout-round-labels">{% for round in lane.rounds %}<h5>{{ round.label }}</h5>{% endfor %}</div></div>
+<div class="knockout-scroll" role="region" tabindex="0" aria-label="阶段{{ stage.ordinal + 1 }}{{ lane.label }}对阵图">
+{% set largest = lane.rounds|map(attribute='matches')|map('length')|max %}
+<div class="knockout-board" data-bracket-board style="--bracket-height:{{ largest * 170 }}px">
+<svg class="knockout-connections" aria-hidden="true" focusable="false"></svg>
+<div class="knockout-columns">
+{% for round in lane.rounds %}<section class="knockout-round"><h5 aria-hidden="true">{{ round.label }}</h5><div class="knockout-round-matches">
+{% for game in round.matches %}
+<article class="knockout-game state-{{ game.state }}" id="knockout-match-{{ game.id }}" data-bracket-node="{{ game.id }}">
+<header><small>第{{ game.slot }}场</small><span class="knockout-state">{{ game.state_label }}</span></header>
+{% for side in game.sides %}<div class="knockout-side{{ ' is-winner' if side.winner }}" data-bracket-side{% if side.source_id %} data-bracket-source="{{ side.source_id }}" data-bracket-outcome="{{ side.outcome }}"{% endif %}>
+<div><strong>{{ side.name }}</strong>{% if side.score is not none %}<b>{{ side.score }}</b>{% elif side.winner %}<small class="knockout-advanced">晋级</small>{% endif %}</div>
+{% if side.show_source %}<a class="knockout-source" href="#knockout-match-{{ side.source_id }}">{{ side.source_label }}</a>{% endif %}
+</div>{% endfor %}
+{% if game.score_label %}<footer>{{ game.score_label }}</footer>{% endif %}
+{% if game.purpose == 'reset' %}<p class="knockout-note">按本阶段规则触发</p>{% endif %}
+{% if game.reason %}<p class="knockout-note">{{ game.reason }}</p>{% endif %}
+</article>{% endfor %}
+</div></section>{% endfor %}</div></div></div></section>{% endfor %}
+</div></section>

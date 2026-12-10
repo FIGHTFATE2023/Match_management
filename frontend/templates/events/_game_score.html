@@ -1,0 +1,42 @@
+{% set display = project.score_display %}{% set current = display.current %}
+{% set finished_bo = not display.chase and display.best_of > 1 and project.state == 'finished' %}
+{% set guess_units = guess_units|default([]) %}
+<div class="score-card-body{{ ' is-pending' if not current and not finished_bo }}">
+{% for side in ['a','b'] %}
+{% if side == 'b' and (finished_bo or current) %}<div class="score-card-center" data-score-center>{% if finished_bo %}<strong>{{ display.wins_a }} <span>:</span> {{ display.wins_b }}</strong><small>BO{{ display.best_of }} 比分</small>{% else %}<strong>{{ current.score_a }} <span>:</span> {{ current.score_b }}</strong><small>{{ '累计比分' if display.chase else '第' ~ current.number ~ '小局' }}</small>{% if not display.chase and display.best_of > 1 %}<small>小局比分 {{ display.wins_a }} : {{ display.wins_b }}</small>{% endif %}{% endif %}</div>{% endif %}
+<div class="score-card-side {{ 'is-right' if side == 'b' }} {{ 'is-winner' if display.winner == side }}" data-score-side="{{ side }}">
+{% if event.is_team_event %}<small>{{ project.get('label_' ~ side, match['label_' ~ side]) }}</small>{% endif %}
+<div class="score-player-line"><strong>{% if not event.is_team_event %}{{ project.get('label_' ~ side, match['label_' ~ side]) }}{% elif project.lineups_public %}{% if project.get('display_lineup_' ~ side, project['lineup_' ~ side]) %}{% for name in project.get('display_lineup_' ~ side, project['lineup_' ~ side]) %}{% if not loop.first %}<br>{% endif %}{{ name }}{% endfor %}{% else %}待安排{% endif %}{% else %}阵容待重新发布{% endif %}</strong>{% if display.chase and current %}<span class="local-gain" data-local-gain="{{ side }}" aria-label="{{ project.get('display_lineup_' ~ side, project['lineup_' ~ side])|join(' / ') }}本局{{ '共同' if project.get('display_lineup_' ~ side, project['lineup_' ~ side])|length > 1 }}得分：{{ current['gain_' ~ side] }}">+{{ current['gain_' ~ side] }}</span>{% endif %}</div>
+</div>{% endfor %}
+</div>
+{% if project.sets %}
+<div class="score-records">
+{% for score_set in project.sets %}<div class="score-record" data-score-record="{{ score_set.number }}">
+{% if finished_bo or current and score_set.number != current.number %}<div class="score-record-head">{% if finished_bo %}<span>第{{ score_set.number }}小局</span>{% endif %}<strong class="score-record-result">{{ score_set.score_a }} : {{ score_set.score_b }}</strong></div>{% endif %}
+{% if not finished_bo %}<p class="score-record-meta">本局目标 {{ display.target }} 分{% if display.chase %} · 承接 {{ score_set.start_a }} : {{ score_set.start_b }} · 本局得分 {{ score_set.gain_a }} : {{ score_set.gain_b }}{% endif %}</p>{% endif %}
+{% set fold_rallies = project.state in ['finished','void','not_required'] %}
+{% if fold_rallies %}<details class="score-record-details" id="rallies-{{ project.id }}-{{ score_set.id }}"><summary>第{{ project.sequence if display.chase else score_set.number }}小局逐分记录</summary>{% endif %}
+{% if score_set.rallies %}<div class="rally-scroll" role="region" aria-label="第{{ project.sequence if display.chase else score_set.number }}小局逐分记录" tabindex="0"><table class="rally-table"><tbody>
+{% for side in ['a','b'] %}<tr data-rally-side="{{ side }}"><th scope="row">{{ score_set.get('label_' ~ side, project.get('label_' ~ side, match['label_' ~ side])) }}</th>{% for rally in score_set.rallies %}<td{% if rally.side == side %} class="has-point"{% endif %}>{{ rally['score_' ~ side] if rally.side == side else '' }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted score-record-empty">尚无得分记录</p>{% endif %}
+{% if fold_rallies %}</details>{% endif %}
+</div>{% endfor %}</div>{% endif %}
+{% if show_predict|default(false) and guess_units and current %}
+{% set overall_unit = guess_units|selectattr('kind', 'equalto', 'project')|first %}
+{% set unit = overall_unit if overall_unit else guess_units|selectattr('number', 'equalto', current.number)|first %}
+{% if unit %}
+{% set total = unit.a_stake + unit.b_stake %}
+{% set pct = (unit.a_stake / total * 100) if total else 50 %}
+{% set pick_label = match.label_a if unit.pick == match.entry_a else match.label_b %}
+{% if total > 0 %}
+<div class="predict-strip" data-predict-strip>
+<div class="predict-bar" role="img" aria-label="{{ match.label_a }} 竞猜 {{ unit.a_stake }} 分，占 {{ '%.1f'|format(pct) }}%；{{ match.label_b }} 竞猜 {{ unit.b_stake }} 分，占 {{ '%.1f'|format(100 - pct) }}%">
+<span class="predict-seg is-red" style="width:{{ '%.2f'|format(pct) }}%"></span><span class="predict-seg is-blue" style="width:{{ '%.2f'|format(100 - pct) }}%"></span>
+</div>
+<div class="predict-legend"><span>{{ match.label_a }} · 竞猜 {{ unit.a_stake|int }} 分</span><span>{{ match.label_b }} · 竞猜 {{ unit.b_stake|int }} 分</span></div>
+{% if unit.expected is not none and project.state != 'finished' %}<p class="predict-hint">若你押的 {{ pick_label }} {{ '在本小局先新增十五分' if '率先' in unit.rule and '15' in unit.rule else '胜出' }}，竞猜成功将获得 {{ '%.2f'|format(unit.expected) }} 分</p>{% endif %}
+</div>
+{% endif %}
+{% if project.state == 'finished' and unit.status == 'settled' %}<p class="guess-result {{ 'is-win' if unit.my_hit else 'is-loss' }}">{{ '恭喜你竞猜成功，获得 %.2f 点竞猜分数'|format(unit.gain) if unit.my_hit else '很遗憾竞猜失败，未获得竞猜分数' }}</p>{% endif %}
+{% endif %}
+{% endif %}

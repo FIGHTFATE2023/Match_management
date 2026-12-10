@@ -1,0 +1,6 @@
+<svg class="champion-trophy" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><linearGradient id="trophy-gold" x2="0.8" y2="1"><stop stop-color="#fff4bb"/><stop offset=".5" stop-color="#f4c75c"/><stop offset="1" stop-color="#a86e20"/></linearGradient></defs>
+      <path d="M30 14h40v25c0 17-9 26-20 26S30 56 30 39zM44 64h12v14H44zM30 80h40v8H30z" fill="url(#trophy-gold)"/>
+      <path d="M30 22H17v11c0 14 9 20 20 20M70 22h13v11c0 14-9 20-20 20" fill="none" stroke="#e8b64f" stroke-width="7"/>
+      <path d="m50 25 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#fff7d7"/>
+    </svg>

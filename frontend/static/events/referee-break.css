@@ -1,0 +1,57 @@
+.referee-break-button { border:1px solid var(--accent); color:var(--accent); font-weight:700; }
+.referee-break-button.is-active { background:#bd3541; border-color:#e66a73; color:#fff; }
+.referee-scoring.is-on-break .referee-score-button { border:2px solid #f06470; box-shadow:inset 0 0 0 1px #f0647033; }
+.referee-scoring.is-on-break .referee-score-button small { color:#f39199; }
+.referee-break-clock { padding:10px 12px; border:1px solid #f0647055; border-radius:8px; color:#f39199; font-variant-numeric:tabular-nums; }
+.live-panel.is-on-break .live-scoreboard { border:2px solid #f06470; box-shadow:inset 0 0 0 1px #f0647033; }
+.referee-break-stage { position:relative; overflow:hidden; isolation:isolate; min-height:180px; border-radius:12px; margin:12px 0; background:#091827; color:#f0f7ff; }
+.referee-break-stage[hidden] { display:none; }
+.break-backdrop { position:absolute; inset:0; pointer-events:none; animation:break-backdrop-collapse 1.2s .55s both; }
+.referee-break-stage.is-resuming .break-backdrop { animation:none; clip-path:inset(0); opacity:1; }
+.break-curtain { position:absolute; top:0; bottom:0; width:50%; height:100%; background:radial-gradient(ellipse at 100% 50%,#174655 0,transparent 75%),linear-gradient(120deg,#0a192a,#102a3a 55%,#0b1b2c); transition:transform .55s cubic-bezier(.22,.8,.25,1); }
+.break-collapse-frame { position:absolute; z-index:1; top:6%; left:5%; width:90%; height:88%; box-sizing:border-box; border:1px solid #b2dfc244; pointer-events:none; animation:break-frame-collapse 1.2s .55s both; }
+.referee-break-stage.is-resuming .break-collapse-frame { animation:none; opacity:0; }
+.break-curtain.is-upper { left:0; animation:break-enter-left .45s both; }
+.break-curtain.is-lower { right:0; background:radial-gradient(ellipse at 0 50%,#174655 0,transparent 75%),linear-gradient(60deg,#0a192a,#102a3a 55%,#0b1b2c); animation:break-enter-right .45s both; }
+.break-stage-content { position:relative; z-index:1; min-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:15px; }
+.break-stage-content strong { font-size:25px; font-weight:900; letter-spacing:.16em; text-indent:.16em; text-shadow:0 3px 18px #0005; line-height:1.2; }
+.break-stage-content time { padding:4px 16px; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; color:#efd49a; letter-spacing:.07em; line-height:1.3; }
+.break-stage-kicker { font-size:clamp(8px,1.7cqw,14px); color:#9fc4c6; letter-spacing:.13em; }
+.break-stage-hint { font-size:clamp(9px,1.8cqw,15px); color:#91aab9; }
+.break-title-block { display:inline-grid; grid-template-columns:minmax(0,1fr); width:max-content; max-width:100%; gap:clamp(7px,2cqw,18px); text-align:center; }
+.break-title-block > strong { white-space:nowrap; }
+.break-timer-panel { contain:inline-size; box-sizing:border-box; min-width:0; width:100%; display:flex; flex-direction:column; align-items:center; gap:clamp(3px,1cqw,9px); padding:clamp(8px,2cqw,20px) 3px; border:0; border-radius:0; background:rgba(2,12,22,.42); }
+.live-break-stage .break-timer-panel time { padding:0; max-width:100%; font-size:clamp(16px,4.4cqw,40px); letter-spacing:.02em; white-space:nowrap; }
+.break-timer-panel .break-stage-hint { max-width:100%; line-height:1.45; }
+.break-resume-track { display:none; width:clamp(80px,24cqw,220px); height:2px; margin-top:5px; background:#b7edce22; overflow:hidden; }
+.break-resume-track::after { content:""; display:block; height:100%; background:#b8f1d0; transform-origin:left; animation:break-ready-progress 1s linear both; }
+.live-break-stage { position:absolute; inset:0; z-index:4; margin:0; min-height:0; border-radius:inherit; background:transparent; container-type:inline-size; }
+.live-break-stage .break-stage-content { min-height:100%; height:100%; gap:clamp(3px,1.3cqw,12px); padding:clamp(10px,3cqw,24px); }
+.live-break-stage .break-stage-content strong { font-size:clamp(24px,8cqw,72px); }
+.live-break-stage .break-stage-content time { font-size:clamp(18px,4.8cqw,46px); }
+.referee-break-stage.is-resuming .break-stage-content strong { color:#d9ffe9; animation:break-ready-title .4s cubic-bezier(.2,.8,.2,1) both; }
+.referee-break-stage.is-resuming .break-resume-track { display:block; }
+.referee-break-stage.is-resuming .break-curtain { left:0; right:0; width:100%; height:50%; animation:none; }
+.referee-break-stage.is-resuming .is-upper { top:0; bottom:auto; background:radial-gradient(ellipse at 50% 100%,#174655 0,transparent 75%),linear-gradient(120deg,#0a192a,#102a3a 55%,#0b1b2c); }
+.referee-break-stage.is-resuming .is-lower { top:auto; bottom:0; background:radial-gradient(ellipse at 50% 0,#174655 0,transparent 75%),linear-gradient(60deg,#0a192a,#102a3a 55%,#0b1b2c); }
+.referee-break-stage.is-leaving .is-upper { animation:break-exit-top .55s both; }
+.referee-break-stage.is-leaving .is-lower { animation:break-exit-bottom .55s both; }
+.referee-break-stage.is-leaving .break-stage-content { animation:break-fade .35s both; }
+@keyframes break-enter-left { from { transform:translateX(-105%); } to { transform:translateX(0); } }
+@keyframes break-enter-right { from { transform:translateX(105%); } to { transform:translateX(0); } }
+@keyframes break-exit-top { to { transform:translateY(-110%); } }
+@keyframes break-exit-bottom { to { transform:translateY(110%); } }
+@keyframes break-fade { to { opacity:0; } }
+@keyframes break-ready-title { from { opacity:0; transform:translateY(8px); filter:blur(3px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+@keyframes break-ready-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes break-backdrop-collapse {
+  0% { clip-path:inset(0); opacity:1; }
+  60%,72% { clip-path:inset(calc(50% - 1px) 0); opacity:1; }
+  100% { clip-path:inset(calc(50% - 1px) 50%); opacity:0; }
+}
+@keyframes break-frame-collapse {
+  0% { top:6%; height:88%; left:5%; width:90%; opacity:1; }
+  60%,72% { top:50%; height:1px; left:5%; width:90%; opacity:1; }
+  100% { top:50%; height:1px; left:50%; width:0; opacity:0; }
+}
+@media(prefers-reduced-motion:reduce) { .break-backdrop,.break-curtain,.break-collapse-frame,.break-stage-content strong,.break-resume-track::after,.referee-break-stage.is-leaving .break-stage-content { animation:none!important; transition:none; } .break-backdrop,.break-collapse-frame { opacity:0; } }

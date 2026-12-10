@@ -1,0 +1,31 @@
+{% from 'events/_game_type.html' import game_type %}
+<div id="referee-active"{% if not event.referee_active %} hidden{% endif %}>
+{% for active in event.referee_active %}{% set stage = active.stage %}{% set match = active.match %}{% set project = active.project %}{% set score_set = active.score %}{% set display = project.score_display %}
+{% set switch_enabled = stage.rules.switch_scope != '仅决胜小局' or score_set.number == display.best_of %}
+{% set rally_points = score_set.rallies %}
+{% set serve_server = rally_points[-1].side if rally_points else 'a' %}
+{% set serve_streak = rally_points|length > 1 and rally_points[-2].side == serve_server %}
+{% set serve_last = serve_server if rally_points else none %}
+{% set serve_side = '右' if score_set['score_' ~ serve_server] % 2 == 0 else '左' %}
+<section class="panel referee-scoring" style="--game-color:{{ event.schedule_colors[project.kind] }}" id="set-{{ score_set.id }}" data-referee-set="{{ score_set.id }}" data-version="{{ score_set.version }}" data-break-started-at="{{ score_set.break_started_at or '' }}" data-switch-due="{{ 'true' if score_set.switch_due else 'false' }}" data-can-finish="{{ 'true' if score_set.can_finish else 'false' }}" data-can-undo="{{ 'true' if score_set.rallies else 'false' }}" data-switch-at="{{ stage.rules.switch_offset + (project.sequence - 1) * stage.rules.base_step if display.chase else stage.rules.switch_offset }}" data-team-label-a="{{ match['label_a'] }}" data-team-label-b="{{ match['label_b'] }}">
+<p class="resume-bar"><span class="live-dot" aria-hidden="true"></span>继续记分 · {{ event.actor.name }}正在执裁</p>
+<div class="panel-head game-card-head"><h2 class="game-card-title"><span class="game-index">第{{ project.sequence }}项</span>{{ game_type(project.kind,event.schedule_colors) }}</h2><span class="game-state is-live">正在进行中</span></div>
+<p class="muted">阶段{{ stage.ordinal + 1 }} · {{ match.bracket_label }} · {{ match.label_a }} VS {{ match.label_b }} · 场地：{{ project.court }}</p>
+<p class="referee-rule">第{{ project.sequence if display.chase else score_set.number }}小局 · 目标 {{ display.target }} 分{% if display.chase %} · 承接 {{ score_set.start_a }} : {{ score_set.start_b }}{% elif display.best_of > 1 %} · 小局比分 {{ display.wins_a }} : {{ display.wins_b }}{% endif %}</p>
+<div class="referee-serve-hint" data-referee-serve role="status"{% if not rally_points %} hidden{% endif %}><span class="serve-tag">发球提示</span><strong data-referee-serve-text>{{ match['label_' ~ serve_server] }}{{ '连续得分，' ~ match['label_' ~ serve_server] ~ '换边，' if serve_streak else '' }}由{{ serve_side }}侧发球</strong></div>
+<p class="referee-break-clock" data-referee-break-clock hidden>中场休息 · <time data-break-clock>00分00秒</time> · 比分已冻结</p>
+<div class="referee-score-buttons{{ ' is-swapped' if score_set.switched }}">
+{% for side in ['a','b'] %}{% call command('add_point',event.id,{'set_id':score_set.id,'set_version':score_set.version,'side':side},'referee-side-form side-' ~ side) %}
+<button type="submit" class="referee-score-button side-{{ side }}{% if serve_last == side %} is-last-point{% endif %}" data-side="{{ side }}" id="score-{{ score_set.id }}-{{ side }}" data-referee-add{% if not score_set.break_started_at and (score_set.can_finish or score_set.switch_due) %} disabled{% endif %}>
+{% if event.is_team_event %}<span class="referee-team">{{ match['label_' ~ side] }}</span>{% endif %}<span class="referee-players">{{ (project['lineup_' ~ side]|join(' / ') or '待安排') if event.is_team_event else match['label_' ~ side] }}</span>
+<strong data-referee-score="{{ side }}">{{ score_set['score_' ~ side] }}</strong><small>点一次加 1 分</small>
+</button>{% endcall %}{% endfor %}<span class="referee-divider" aria-hidden="true">:</span></div>
+<div class="referee-score-actions">
+<button type="button" class="referee-break-button" data-referee-break>{{ '结束休息' if score_set.break_started_at else '中场休息' }}</button>
+{% call command('undo_point',event.id,{'set_id':score_set.id,'set_version':score_set.version}) %}<button data-referee-undo{% if not score_set.rallies %} disabled{% endif %}>← 回退一分</button>{% endcall %}
+<span class="muted referee-switch-state">{% if not switch_enabled %}本小局无需换边{% else %}{{ '已换边 · 左右已对调' if score_set.switched else '换边点 ' ~ (stage.rules.switch_offset + (project.sequence - 1) * stage.rules.base_step if display.chase else stage.rules.switch_offset) ~ ' 分' }}{% endif %}</span>
+<button type="button" data-referee-finish{% if not score_set.can_finish %} disabled{% endif %}>确认本小局结束</button>
+<button type="button" class="referee-cancel" data-referee-cancel>取消本小局</button>
+</div>
+<p class="referee-note muted">{{ '累计比分跨局继承，回退仅影响本局新增得分。' if display.chase else '各小局独立计分，已完成小局保留。' }}</p>
+</section>{% endfor %}</div>

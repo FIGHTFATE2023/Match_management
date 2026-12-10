@@ -1,0 +1,12 @@
+{% from 'events/_game_type.html' import game_type %}
+<section class="panel live-zone" id="live-zone"{% if not event.schedule_live %} hidden{% endif %}>
+<div class="panel-head"><h2>全部实时赛况</h2><span class="badge" id="live-count">{{ event.schedule_live|length }}局</span></div>
+<p class="muted live-filter-note">全场正在进行的对局，不受赛程筛选影响。</p>
+<div class="schedule-game-grid">{% for live in event.schedule_live %}{% set match = live.match %}{% set project = live.project %}
+<article id="live-project-{{ project.id }}" style="--game-color:{{ event.schedule_colors[project.kind] }}" class="game-card live-game is-live" data-live-game data-group-key="{{ match.group_id }}" data-teams="{{ match.entry_a }} {{ match.entry_b }}" data-events="{{ [project.kind]|tojson|forceescape }}" data-search="{{ match.label_a }} {{ match.label_b }} {{ project.kind }} {{ project.lineup_a|join(' ') }} {{ project.lineup_b|join(' ') }}">
+<div class="panel-head game-card-head"><span class="game-index">第 {{ project.sequence }} 局</span>{{ game_type(project.kind,event.schedule_colors) }}{% include 'events/_game_state.html' %}</div>
+<div class="live-meta">{% if project.referee %}<span>裁判：{{ project.referee }}</span>{% endif %}{% if project.court %}<span>场地：{{ project.court }}</span>{% endif %}</div>
+{% set show_predict = true %}{% set guess_units = live.guess_units|default([]) %}
+{% include 'events/_game_score.html' %}
+{% if live.live_feed %}<a class="live-jump" href="{{ url_for('events.board',event_id=event.id,page='live',court=live.live_feed.court) }}"><span class="live-jump-dot" aria-hidden="true"></span>观看{{ live.live_feed.court.removesuffix('场地').removesuffix('号') }}号现场直播<span aria-hidden="true">↗</span></a>{% endif %}
+</article>{% endfor %}</div></section>

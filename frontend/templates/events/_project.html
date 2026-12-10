@@ -1,0 +1,14 @@
+{% from 'events/_game_type.html' import game_type %}
+<div class="project" style="--game-color:{{ event.schedule_colors[project.kind] }}">
+<h4 class="game-card-title"><span class="game-index">第{{ project.sequence }}项{{ ' · 加赛' if project.weight == 0 }}</span>{{ game_type(project.kind,event.schedule_colors) }} <span class="muted">{{ runtime_labels.get(project.state,project.state) }}</span>
+</h4>
+<p>{{ (project.get('display_lineup_a', project.lineup_a)|join(' / ') or '待安排') if project.lineup_a_visible else '阵容待公开' }} 对 {{ (project.get('display_lineup_b', project.lineup_b)|join(' / ') or '待安排') if project.lineup_b_visible else '阵容待公开' }}</p>
+{% if page|default('home') == 'referee' and match.can_score and project.state == 'pending' %}
+{% call command('start_project',event.id,{'project_id':project.id}) %}
+<button class="primary">开始本项对局</button>
+{% endcall %}
+{% endif %}
+{% for score_set in project.sets %}
+{% include 'events/_score_set.html' %}
+{% endfor %}
+</div>

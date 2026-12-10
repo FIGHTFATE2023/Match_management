@@ -1,0 +1,19 @@
+<section class="panel" id="champion-guess" data-guess-card data-kind="champion" data-locked="{{ 'true' if event.guessing.champion.locked else 'false' }}">
+<div class="panel-head"><h2>冠军竞猜</h2><span class="badge">{{ '竞猜已锁定' if event.guessing.champion.locked else '限选一项' }}</span></div>
+{% if event.guessing.champion.locked %}
+{% set champion_record = event.guessing.records|selectattr('kind','equalto','champion')|first|default(none) %}
+<div class="champion-summary"><p>我的选择：<strong>{{ event.names.get(event.guessing.champion.pick,'未参与') }}</strong></p>
+<p class="muted">赛事已开始或已归档，冠军竞猜停止修改。</p>
+<p>{% if champion_record and champion_record.status == 'settled' %}{{ '竞猜成功' if champion_record.hit else '竞猜未命中' }} · 获得 {{ '%.2f'|format(champion_record.gain) }} 分{% elif champion_record and champion_record.status == 'void' %}本次竞猜已作废{% elif event.guessing.champion.pick %}等待赛事结果结算{% else %}本次未参与冠军竞猜{% endif %}</p></div>
+<details class="champion-candidates" id="champion-candidates"><summary>查看参赛方名单</summary>
+<ul class="member-list">{% for entry in event.entries %}<li class="member">{{ entry.name }}{% if entry.id == event.guessing.champion.pick %}<span class="badge">我的选择</span>{% endif %}</li>{% endfor %}</ul></details>
+{% else %}
+<p class="muted">赛事首次正式开赛前可选择或更改。点击下方选项直接选择。</p>
+<div class="champion-grid">{% for entry in event.entries %}
+<button type="button" class="guess-choice champion-choice" id="champion-{{ entry.id }}" data-guess-choice data-pick="{{ entry.id }}" aria-pressed="{{ 'true' if event.guessing.champion.pick == entry.id else 'false' }}"{% if event.guessing.champion.locked %} disabled{% endif %}><strong>{{ entry.name }}</strong><span class="guess-selected">已选</span></button>
+{% endfor %}</div>
+<button type="button" class="guess-cancel" data-guess-cancel{% if not event.guessing.champion.pick or event.guessing.champion.locked %} hidden{% endif %}>取消选择</button>
+{% endif %}
+<p class="guess-message muted" role="status" aria-live="polite"></p>
+</section>
+{% include 'events/_schedule.html' %}

@@ -1,0 +1,17 @@
+{% set team = my_team(event) if event.is_team_event else none %}
+{% if team %}
+<section class="panel" id="my-team">
+  <h2>本队成员 <span class="badge">{{ team.members|length }}人</span></h2>
+
+  <ul class="member-list">
+    {% for member in team.members %}
+    <li class="member">
+      <span class="member-name">{{ member.name }}</span>
+      {% if member.gender %}<span class="muted">（{{ member.gender }}）</span>{% endif %}
+      {% if member.name == team.captain %}<span class="badge">队长</span>{% endif %}
+      {% if member.name == event.actor.name %}<span class="badge">我</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

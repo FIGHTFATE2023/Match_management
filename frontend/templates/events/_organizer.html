@@ -1,0 +1,21 @@
+{% if runtime_admin %}
+<details class="panel">
+<summary>已导入正式配置（只读）</summary><pre>{{ config_text }}</pre>
+<p>人员初始验证码为1234，用户可登录后自行修改。赛制修改应在配置器生成新文件，不直接改动已开赛的快照。</p>
+</details>
+<section class="panel row">
+<form method="post" action="{{ url_for('events.activate',event_id=event.id) }}">
+<input type="hidden" name="csrf" value="{{ event_csrf }}">
+<button>设为当前赛事</button>
+</form><a class="button" href="{{ url_for('events.audit_page',event_id=event.id) }}">操作与回退归档</a>
+</section>
+{% if event.state not in ['finalized','cancelled'] %}
+<details class="panel danger">
+<summary>取消整场赛事</summary>
+{% call command('cancel_event',event.id,{},'stack') %}
+<input name="reason" placeholder="取消原因" required>
+<button class="danger-button">取消赛事并保留记录</button>
+{% endcall %}
+</details>
+{% endif %}
+{% endif %}
