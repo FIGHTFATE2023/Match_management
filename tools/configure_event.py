@@ -18,16 +18,16 @@ sys.path.insert(0, str(ROOT / "tools"))
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-import 配置常量 as R
-import 配置常量 as file_store
-import 配置依赖 as D
-import 配置文件 as contract
-import 配置选项 as O
-import 名单接入 as roster
-import 界面主题 as T
+import config_constants as R
+import config_constants as file_store
+import config_dependencies as D
+import config_contract as contract
+import config_options as O
+import roster_bridge as roster
+import ui_theme as T
 from event_core import drafts
-from 界面交互 import center_window, fit_window, ask_save_changes
-from 配置向导 import (
+from ui_interactions import center_window, fit_window, ask_save_changes
+from config_wizard import (
     WizardFrame, STAGE_TITLES, STAGE_SUBTITLES, STAGE_ITEMS,
     GLOBAL_CODES, STAGE_CODES, BASIC_CODES, stages_for, is_group, stage_count,
     stage_index, base_key, title_of, BY_CODE, roster_brief,

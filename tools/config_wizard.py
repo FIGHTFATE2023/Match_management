@@ -8,12 +8,12 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-import 配置选项 as O
-import 名单接入 as _roster
-import 配置依赖 as D
-import 选项说明 as S
-import 界面主题 as T
-from 界面交互 import center_window
+import config_options as O
+import roster_bridge as _roster
+import config_dependencies as D
+import option_descriptions as S
+import ui_theme as T
+from ui_interactions import center_window
 
 
 def block_wheel_changes(widget, scroll=None):
@@ -216,7 +216,7 @@ class WizardFrame(ttk.Frame):
         self.bind("<Destroy>", lambda e: self.after_cancel(task) if e.widget == self else None, add="+")
 
     def _update_feedback(self, *_):
-        import 配置文件 as contract
+        import config_contract as contract
         self.app._sync_all()
         self._apply_stage_visibility()
         for i, rows in self.stage_items.items():

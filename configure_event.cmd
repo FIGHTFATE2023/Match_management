@@ -37,7 +37,7 @@ if not defined PY (
 )
 
 echo   使用 Python: %PY%
-"%PY%" "tools\赛事配置.py"
+"%PY%" "tools\configure_event.py"
 if errorlevel 1 (
   echo.
   echo   配置程序异常退出。

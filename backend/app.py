@@ -2,7 +2,7 @@
 
 只运行一个 Flask 进程：v4 赛事中心（/events/）由正式配置驱动，
 数据落在项目内 .local/match.db 的 er_ 系列独立表中。
-桌面配置器（配置赛事.cmd）生成正式 JSON，赛事中心导入后组织比赛。
+桌面配置器（configure_event.cmd）生成正式 JSON，赛事中心导入后组织比赛。
 
 本机 / 局域网：双击 start.cmd，访问 127.0.0.1:8768
 公网：双击 start-public.cmd，由 Cloudflare / ngrok 隧道转发回本进程。

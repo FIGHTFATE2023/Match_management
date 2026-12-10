@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import 名单接入 as R
+import roster_bridge as R
 
 TEAM_TABLE = ROOT / "examples" / "rosters" / "参赛名单测试表_12队8人.xlsx"
 

@@ -10,10 +10,10 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import 赛事配置 as C
-import 配置向导 as W
-import 配置选项 as O
-import 配置文件 as F
+import configure_event as C
+import config_wizard as W
+import config_options as O
+import config_contract as F
 
 RR = "单循环赛 Round Robin"
 SE = "单败淘汰赛 Single Elimination"

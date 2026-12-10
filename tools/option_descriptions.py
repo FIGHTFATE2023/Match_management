@@ -1,6 +1,6 @@
 """根据当前选项和前置设置生成解释。"""
-import 配置选项 as O
-import 配置依赖 as D
+import config_options as O
+import config_dependencies as D
 
 EXPLANATIONS = {
     "lineup_lock": ("发布阵容后即锁定人员；发布前由队长编排，发布后不能通过临时改人绕过锁定。", "本场团体对阵开赛前，可由所选角色修改人员；任一项目开赛后整场阵容锁定。", "每个项目在自身开赛时锁定，尚未开赛的项目仍可由所选角色改人；不能改变项目顺序。"),

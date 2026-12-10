@@ -2,7 +2,7 @@
 """参赛名单接入配置程序的桥接层（不依赖 tkinter，便于独立测试）。
 
 职责：
-  - 自动识别外部名单的赛事性质，并解析成 participants 数据（复用 tools/名单解析.py）
+  - 自动识别外部名单的赛事性质，并解析成 participants 数据（复用 tools/roster_parser.py）
   - 读写 config/participants.json（与 config/event.json 分离）
   - 生成配置总览用的摘要文本
   - 导出/导入赛事配置文件时带上名单数据
@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import 名单解析 as Roster
+import roster_parser as Roster
 
 ROOT = Path(__file__).resolve().parents[1]
 

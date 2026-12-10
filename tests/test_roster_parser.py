@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""名单解析模块正式测试（tools/名单解析.py）。
+"""名单解析模块正式测试（tools/roster_parser.py）。
 
 特点：
   - 全部使用 tempfile 临时文件，不写入项目 config/，不污染真实数据
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import 名单解析 as R
+import roster_parser as R
 
 try:
     from openpyxl import Workbook

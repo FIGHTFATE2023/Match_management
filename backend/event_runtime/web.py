@@ -30,7 +30,7 @@ def csrf_token():
     return session.setdefault("event_csrf", secrets.token_urlsafe(32))
 
 
-# 各分组/编排方式的说明与组织者操作指引（与配置器「选项说明.py」保持一致）
+# 各分组/编排方式的说明与组织者操作指引（与配置器「option_descriptions.py」保持一致）
 GROUP_GUIDANCE = {
     "随机均匀分组": {
         "who": "系统自动完成",
