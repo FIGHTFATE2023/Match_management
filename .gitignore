@@ -17,6 +17,11 @@
 /下一步直播设计.png
 /frontend/frontend/
 
+# Versioned local packaging snapshots, binaries and build outputs
+/packaging/*/
+!/packaging/windows/
+!/packaging/windows/**
+
 # Python environments and caches
 .venv/
 venv/

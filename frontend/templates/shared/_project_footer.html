@@ -1,4 +1,8 @@
 <footer class="project-footer" aria-label="项目署名与使用说明">
-  <p>本项目由 <a href="https://github.com/FIGHTFATE2023" target="_blank" rel="noopener noreferrer">FIGHTFATE2023</a> 开发，仅用于社区非商业性质比赛。</p>
-  <p><a href="https://github.com/FIGHTFATE2023/Match_management" target="_blank" rel="noopener noreferrer">开源地址</a> · 有建议或问题，欢迎<a href="https://github.com/FIGHTFATE2023/Match_management/issues" target="_blank" rel="noopener noreferrer">提交反馈</a>；喜欢这个项目，欢迎<a href="https://github.com/FIGHTFATE2023/Match_management" target="_blank" rel="noopener noreferrer">点亮 Star</a>。</p>
+  {% if community_license_enabled|default(false) %}
+  <p>本项目由 <a href="https://github.com/FIGHTFATE2023" target="_blank" rel="noopener noreferrer">FIGHTFATE2023</a> 开发。社区版禁止商用；分发或提供网络服务的改进版须公开源码，商用须事先取得作者书面授权。</p>
+  <p><a href="{{ url_for('static', filename='community-license.txt') }}" target="_blank" rel="noopener noreferrer">社区版许可</a> · <a href="/community-source">本版本源码</a> · 有建议或问题，欢迎<a href="https://github.com/FIGHTFATE2023/Match_management/issues" target="_blank" rel="noopener noreferrer">提交反馈</a>；喜欢这个项目，欢迎<a href="https://github.com/FIGHTFATE2023/Match_management" target="_blank" rel="noopener noreferrer">点亮 Star</a>。</p>
+  {% else %}
+  <p>本项目由 <a href="https://github.com/FIGHTFATE2023" target="_blank" rel="noopener noreferrer">FIGHTFATE2023</a> 开发。<a href="https://github.com/FIGHTFATE2023/Match_management" target="_blank" rel="noopener noreferrer">项目源码</a></p>
+  {% endif %}
 </footer>

@@ -157,6 +157,12 @@ def read_payload():
 
 def create_blueprint(service, admin_lookup):
     bp = Blueprint("events", __name__, url_prefix="")
+    from .license_support import create_source_download
+    bp.add_url_rule("/community-source", "community_source", create_source_download(), methods=["GET"])
+
+    @bp.app_context_processor
+    def community_license_context():
+        return {"community_license_enabled": True}
     login_throttle = LoginThrottle()
 
     def admin_mode():

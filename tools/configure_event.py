@@ -191,7 +191,7 @@ class ConfigApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         T.apply_theme(self.root)
-        self.root.title("赛事配置 · 设置、保存草稿与导出配置文件")
+        self.root.title("赛事配置 · 社区版 · 设置、保存草稿与导出配置文件")
         fit_window(self.root)
 
         self.TEMPLATES = TEMPLATES
@@ -556,7 +556,7 @@ class ConfigApp:
             return
         dirty = self._state_token() != self._saved_state
         self.save_state.set("● 有未保存的修改" if dirty else ("✓ 草稿已保存 " + self._saved_at if self._saved_at else "✓ " + self._loaded_label))
-        self.root.title(("* " if dirty else "") + "赛事配置 · 设置、保存草稿与导出配置文件")
+        self.root.title(("* " if dirty else "") + "赛事配置 · 社区版 · 设置、保存草稿与导出配置文件")
 
     def _remember_scroll(self):
         for page in self.stage_holder.winfo_children():

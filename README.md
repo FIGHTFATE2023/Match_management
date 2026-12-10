@@ -1,6 +1,10 @@
-# 赛事组织系统 · 配置驱动版
+# 赛事组织系统 · 社区版
 
-当前版本：**2.0.1**。完整更新记录见 [CHANGELOG](CHANGELOG.md)；软件版本与正式配置文件格式 v4 独立编号。
+当前版本：**2.0.2-community**。完整更新记录见 [CHANGELOG](CHANGELOG.md)；软件版本与正式配置文件格式 v4 独立编号。
+
+**社区版许可**：采用 [MMCL-1.0](LICENSE) 源码可用社区许可，社区版禁止商用；分发或提供网络服务的改进版须公开完整对应源码并按同许可共享。商业使用须事先获得作者独立书面授权。旧 AGPL 发行物的已有权限不被追溯收回，具体边界见 [许可说明](LICENSING.md)。
+
+**Windows 64 位下载**：[2.0.2-community 发行版](https://github.com/FIGHTFATE2023/Match_management/releases/tag/v2.0.2-community)提供 `EventConfigurator` 赛事配置器和 `EventRuntime` 赛事运行端。完整解压后双击 EXE，无需安装 Python；请保留 `_internal/`、`SourceCode.zip`、许可及第三方声明。升级时保留自己的数据目录；校验文件和使用说明见发行页。
 
 面向小型团队赛事（羽毛球、乒乓球等）的配置驱动比赛管理系统。赛事规则由桌面配置器生成正式 JSON，赛事中心导入后按阶段组织比赛：分组编排、阵容发布、逐分计分、比赛竞猜、名次结算全部由配置决定。
 
@@ -123,7 +127,7 @@
 ├── tests/               回归测试
 ├── start.cmd / start-public.cmd / configure_event.cmd
 ├── requirements.txt
-└── LICENSE              AGPL-3.0
+└── LICENSE              MMCL-1.0 社区版许可
 ```
 
 代码路径全部相对脚本自身推导，可整体拷贝到任意目录。
@@ -160,9 +164,16 @@ python backend/export_records.py --title "比赛纪念册" --photos-dir "合影"
 
 默认读取 `.local/match.db`（支持 `EVENT_DATA_DIR`），可用 `--db` 指定其他主系统数据库。合影文件夹支持 JPG/JPEG/PNG/WebP/GIF，图片原图嵌入，点击可放大。网页不依赖服务器或联网。导出程序只读数据库，不修改比赛状态、比分或结束确认，也不导出账号凭据。
 
-## 开源协议
+## 社区版许可与商业授权
 
-本项目采用 GNU Affero General Public License v3.0（AGPL-3.0）发布，完整条款见项目根目录 `LICENSE`。
+当前工作树采用自定义的 **Match Management Community License 1.0**（`LicenseRef-MMCL-1.0`），完整条款见 [LICENSE](LICENSE)。这是禁止商用、要求分发或网络服务版本公开对应源码的源码可用许可，不是 OSI 批准的开源许可证。
+
+- 允许非商业学习、教学、公益和社区兴趣比赛；允许员工自发组织、无收费与商业推广的内部兴趣比赛。
+- 仅本地修改且未分发、未提供网络服务时，无需仅因修改公开源码；向其他用户提供内网或公网服务时同样触发源码公开义务。
+- 商业赛事、收费托管、商业部署、商业二次开发和营销等用途须事先取得作者书面授权，申请说明见 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)。
+- 新许可不追溯撤销此前 AGPL 版本的授权；旧版和第三方组件的许可边界见 [LICENSING.md](LICENSING.md)。贡献规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+网络版页面提供“社区版许可”和“本版本源码”入口。源码下载仅包含公开程序、文档和获准发布的示例，不包含实际赛事数据库、配置草稿、密钥或比赛导出记录。正式商业授权或公开许可切换前，建议进行软件版权法律复核。
 
 
 ### 界面规范与导航
